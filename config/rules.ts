@@ -149,10 +149,10 @@ export const TIME_RULES = {
 } as const;
 
 export const switches = {
-  "SW-01": false, // iPhone lock detection
-  "SW-02": false, // iPhone re-ring
-  "SW-03": "B" as "A" | "B" | "C", // iPhone snooze: "A" | "B" | "C"
-  "SW-04": false, // iPhone volume ramp
+  "SW-01": false, // iPhone lock detection: off until FC-2 passes (Sprint 2)
+  "SW-02": false, // iPhone re-ring: off until FC-1 passes (Sprint 2)
+  "SW-03": "B" as "A" | "B" | "C", // iPhone snooze: B (in-app) until FC-3 + OD-07 (Sprint 2)
+  "SW-04": false, // iPhone volume ramp: off until FC-7 (Sprint 2)
   "SW-05": true, // Android blocking
   "SW-06": true, // Shake mission
   "SW-07": true, // Bigger or rarer flowers
