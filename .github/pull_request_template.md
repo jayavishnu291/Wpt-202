@@ -10,3 +10,4 @@
 - [ ] No secrets, keys or personal data; dummy data only in screenshots
 - [ ] Reviewed and approved by one member of another team before merge
 - [ ] If this changes native code (modules/, modules-shared/, plugins/, targets/): reviewed by someone from a DIFFERENT team than the author
+- [ ] If this changes modules/, plugins/ or app.json: "Android Debug Build" was run on THIS branch (Actions → Run workflow) and is green. Link: ...
