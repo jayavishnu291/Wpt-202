@@ -18,6 +18,17 @@ export const rules = {
     customStepMinutes: 5,
     minimumMinutes: 10,
 
+    // Requested by Golf for the focus screens.
+    dummyBlockedAppsCount: 4,
+    // Requested by Golf for the focus screens; dev builds only.
+    devSpeedMultiplier: 60,
+    // Requested by Golf for the focus screens.
+    stageThresholds: {
+      seedMax: 0.25,
+      sproutMax: 0.50,
+      budMax: 1.00,
+    },
+
     // Tech Architecture 11.1: flower-size thresholds (minutes)
     flowerSizeBandsMinutes: [25, 60],
 
