@@ -49,6 +49,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "check:text": "node scripts/check-no-raw-text.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "test:text": "tsx --test src/text/__tests__/text.test.ts"
   },
   "private": true
