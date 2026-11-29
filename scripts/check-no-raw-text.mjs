@@ -19,7 +19,9 @@ const TEXT_NAMES = new Set([
 ]);
 const SKIP_TOP = new Set(['text', 'config']);
 const SKIP_ANY = new Set(['node_modules', '__tests__', '__fixtures__']);
-const hasWords = (s) => /[\p{L}\p{N}]/u.test(s);
+// A colour like '#1E2430' or 'rgba(0, 0, 0, 0.5)' is not text.
+const isColour = (s) => /^(#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i.test(s.trim());
+const hasWords = (s) => /[\p{L}\p{N}]/u.test(s) && !isColour(s);
 const hasBrand = (s) => /WPT\s*202/i.test(s);
 
 function walk(dir, root, out) {
@@ -42,7 +44,17 @@ function literalsIn(node) {
   if (ts.isTemplateExpression(node)) return [node.head.text, ...node.templateSpans.map((s) => s.literal.text)];
   if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isNonNullExpression(node)) return literalsIn(node.expression);
   if (ts.isConditionalExpression(node)) return [...literalsIn(node.whenTrue), ...literalsIn(node.whenFalse)];
-  if (ts.isBinaryExpression(node)) return [...literalsIn(node.left), ...literalsIn(node.right)];
+  if (ts.isBinaryExpression(node)) {
+    const op = node.operatorToken.kind;
+    const K = ts.SyntaxKind;
+    // Comparisons (Platform.OS === 'android') never put their strings on screen.
+    if ([K.EqualsEqualsEqualsToken, K.ExclamationEqualsEqualsToken, K.EqualsEqualsToken,
+      K.ExclamationEqualsToken, K.LessThanToken, K.GreaterThanToken, K.LessThanEqualsToken,
+      K.GreaterThanEqualsToken, K.InKeyword, K.InstanceOfKeyword].includes(op)) return [];
+    // a && 'Text' can show only the right side.
+    if (op === K.AmpersandAmpersandToken) return literalsIn(node.right);
+    return [...literalsIn(node.left), ...literalsIn(node.right)];
+  }
   return [];
 }
 
