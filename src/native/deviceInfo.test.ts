@@ -20,7 +20,7 @@ import {
   getFakeDeviceInfo,
 } from "./deviceInfo.fake";
 import { formatDeviceInfoLines, logDeviceInfoInDev } from "./devDeviceInfo";
-import { buildFeedbackBody } from "../../feedbackBody";
+import { buildFeedbackBody } from "../domain/feedbackBody";
 import { needsBrandGuide } from "../domain/brandGuide";
 
 describe("getDeviceInfo (real wrapper, mocked Expo)", () => {
