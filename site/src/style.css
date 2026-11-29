@@ -1,0 +1,17 @@
+/* Day theme colours from PRD 8.1. No web fonts, no scripts, no trackers. */
+:root { --bg: #F7F5EF; --text: #1E2430; --accent: #3A7D44; --muted: #55606E; --card: #FFFFFF; --border: #E7E4DC; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+main, header, footer { max-width: 760px; margin: 0 auto; padding: 24px 20px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1.3rem; margin: 32px 0 8px; }
+a { color: var(--accent); }
+.lead { font-size: 1.15rem; color: var(--muted); }
+.free { display: inline-block; background: var(--accent); color: #FFFFFF; border-radius: 999px; padding: 4px 14px; font-weight: 700; }
+.features { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.shots { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.shot { aspect-ratio: 9 / 19; background: var(--border); border-radius: 16px; }
+.stores { display: flex; gap: 12px; flex-wrap: wrap; }
+.store { min-width: 160px; min-height: 48px; border: 2px dashed var(--border); border-radius: 12px; }
+footer { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--border); }
