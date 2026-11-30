@@ -6,16 +6,8 @@ import {
   Text,
   View,
 } from 'react-native';
-
-const COLORS = {
-  overlay: 'rgba(11, 16, 32, 0.55)',
-  background: '#F7F5EF',
-  white: '#FFFFFF',
-  text: '#1E2430',
-  textSoft: '#4A5160',
-  accent: '#3A7D44',
-  accentPressed: '#2F6638',
-};
+import { t } from '../../../t';
+import { DAY_THEME } from '../../ui/theme';
 
 export type PermissionType =
   | 'notifications'
@@ -25,44 +17,34 @@ export type PermissionType =
   | 'usageAccess'
   | 'displayOverApps';
 
+type MessageKey = Parameters<typeof t>[0];
+
 const PERMISSION_CONTENT: Record<
   PermissionType,
-  { title: string; message: string; icon: string }
+  { messageKey: MessageKey; icon: string }
 > = {
   notifications: {
-    title: 'Allow notifications',
-    message:
-      'Notifications can gently remind you when bedtime arrives and help you stay connected with your daily routine.',
+    messageKey: 'permissions.notifications.explainer',
     icon: '\u{1F514}',
   },
   alarms: {
-    title: 'Allow alarms',
-    message:
-      'Alarm access helps the app remind you when it is time to wake up.',
+    messageKey: 'permissions.alarmsIphone.explainer',
     icon: '\u{23F0}',
   },
   exactAlarms: {
-    title: 'Allow exact alarms',
-    message:
-      'Exact alarm access helps schedule your wake-up alarm at the time you choose.',
+    messageKey: 'permissions.exactAlarms.explainer',
     icon: '\u{23F0}',
   },
   fullScreenAlarm: {
-    title: 'Allow full-screen alarms',
-    message:
-      'Full-screen alarm access helps your wake-up alarm appear clearly when it is time to wake up.',
+    messageKey: 'permissions.fullScreenAlarm.explainer',
     icon: '\u{1F305}',
   },
   usageAccess: {
-    title: 'Allow usage access',
-    message:
-      'Usage access helps the app understand when your phone is being used so it can support your nighttime routine.',
+    messageKey: 'permissions.usageAccess.explainer',
     icon: '\u{1F4F1}',
   },
   displayOverApps: {
-    title: 'Allow display over other apps',
-    message:
-      'This access can help important alarm screens appear above other apps when needed.',
+    messageKey: 'permissions.overlay.explainer',
     icon: '\u{1F4AC}',
   },
 };
@@ -83,8 +65,8 @@ export default function PermissionSheet({
   permissionType = 'notifications',
   title,
   message,
-  continueLabel = 'Continue',
-  notNowLabel = 'Not now',
+  continueLabel,
+  notNowLabel,
   onContinue,
   onNotNow,
 }: PermissionSheetProps) {
@@ -107,11 +89,11 @@ export default function PermissionSheet({
           </View>
 
           <Text accessibilityRole="header" style={styles.title}>
-            {title ?? content.title}
+            {title ?? t('onboarding.permissionSheetTitle')}
           </Text>
 
           <Text style={styles.message}>
-            {message ?? content.message}
+            {message ?? t(content.messageKey)}
           </Text>
 
           <Text style={styles.note}>
@@ -127,7 +109,7 @@ export default function PermissionSheet({
             ]}
           >
             <Text style={styles.primaryButtonText}>
-              {continueLabel}
+              {continueLabel ?? t('onboarding.permissionContinue')}
             </Text>
           </Pressable>
 
@@ -137,7 +119,7 @@ export default function PermissionSheet({
             style={styles.secondaryButton}
           >
             <Text style={styles.secondaryButtonText}>
-              {notNowLabel}
+              {notNowLabel ?? t('onboarding.permissionNotNow')}
             </Text>
           </Pressable>
         </View>
@@ -149,11 +131,11 @@ export default function PermissionSheet({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: COLORS.overlay,
+    backgroundColor: 'rgba(11, 16, 32, 0.55)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: COLORS.background,
+    backgroundColor: DAY_THEME.background,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 24,
@@ -165,14 +147,14 @@ const styles = StyleSheet.create({
     width: 42,
     height: 5,
     borderRadius: 4,
-    backgroundColor: '#C9C9C9',
+    backgroundColor: DAY_THEME.surfaceBorder,
     marginBottom: 26,
   },
   iconContainer: {
     width: 68,
     height: 68,
     borderRadius: 22,
-    backgroundColor: '#E9F0E5',
+    backgroundColor: DAY_THEME.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 18,
@@ -184,21 +166,21 @@ const styles = StyleSheet.create({
     fontSize: 23,
     lineHeight: 30,
     fontWeight: '700',
-    color: COLORS.text,
+    color: DAY_THEME.text,
     textAlign: 'center',
     marginBottom: 12,
   },
   message: {
     fontSize: 16,
     lineHeight: 24,
-    color: COLORS.textSoft,
+    color: DAY_THEME.textSoft,
     textAlign: 'center',
     marginBottom: 12,
   },
   note: {
     fontSize: 13,
     lineHeight: 20,
-    color: COLORS.textSoft,
+    color: DAY_THEME.textSoft,
     textAlign: 'center',
     marginBottom: 24,
   },
@@ -206,17 +188,17 @@ const styles = StyleSheet.create({
     width: '100%',
     minHeight: 56,
     borderRadius: 16,
-    backgroundColor: COLORS.accent,
+    backgroundColor: DAY_THEME.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryButtonPressed: {
-    backgroundColor: COLORS.accentPressed,
+    backgroundColor: DAY_THEME.accentPressed,
   },
   primaryButtonText: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.white,
+    color: DAY_THEME.primaryButtonText,
   },
   secondaryButton: {
     width: '100%',
@@ -228,6 +210,6 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: COLORS.textSoft,
+    color: DAY_THEME.textSoft,
   },
 });
