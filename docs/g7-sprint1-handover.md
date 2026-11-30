@@ -92,13 +92,57 @@ The layout test passed 29 tests, including 150 flowers and 31 stars, but this is
 
 ## 5. Phones used
 
-| Brand and model | Android / iOS version | Used for |
-|---|---|---|
-| Not recorded for Golf | Not recorded | No Golf physical-device results or evidence were found |
+| Device | Physical RAM | RAM Boost | Android Version |
+|--------|-------------|-----------|----------------|
+| Moto G37 Power | 4 GB | 4 GB (Virtual) | Not verified |
 
-The Realme C61 / Android 16 mentioned in the India handover was used by India for alarm-sound listening. It is not evidence of Golf testing.
+## Physical Testing Status
+
+- Home screen: Viewed
+- Garden screen: Viewed
+- FC-6 physical-device test: Not completed
+- Garden animation smoothness: Not verified
+- Night session: Not verified
+- Full navigation testing: Not completed
+- Android release-build testing: Not fully verified
+
+## FC-6 Feasibility
+
+- Flowers: 150 (implementation verified)
+- Stars: 31 (implementation verified)
+- Automated layout tests: Available
+- Physical-device performance: Not verified
+- Animation smoothness: Not verified
+- Reduced-motion behavior on device: Not verified
+
+## Screenshots / Visual Evidence
+### Home Screen
+
+![Golf Home Screen](../screenshots/home.png)
+
+### Garden Screen
+
+![Golf Garden Screen](../screenshots/garden.png)
+
+### Focus Session
+
+![Golf Focus Session](../screenshots/focus-session.png)
+
+These screenshots show the current UI implementation. They are visual evidence only and do not confirm physical-device performance, smoothness, or complete acceptance testing.
+
+## Pending Validation
+
+- Physical Android testing
+- FC-6 performance and smoothness
+- Night-session behavior
+- Remaining navigation and screen flows
+- Final Golf acceptance/sign-off
+
+Golf Sprint 1 integration is prepared for handover.
+Physical-device validation and remaining acceptance checks are pending.
 
 ## 6. Known problems
+
 
 | Problem | Bug link | Severity |
 |---|---|---|
