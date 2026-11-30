@@ -37,7 +37,14 @@ type AlarmEngineNative = {
     getStatus: () => AlarmEngineStatus;
     openExactAlarmSettings: () => boolean;
     openFullScreenSettings: () => boolean;
+  scheduleAlarm: (
+    id: string,
+    timeMs: number
+  ) => Promise<'exact' | 'inexact'>;
 
+  cancelAlarm: (
+    id: string
+  ) => Promise<boolean>;
     scheduleTestAlarm: (
         timeMs: number
     ) => Promise<'exact' | 'inexact'>;
@@ -112,4 +119,16 @@ export function readLog(): AlarmLogEntry[] {
 
 export function clearLog(): void {
     native().clearLog();
+}
+export function scheduleAlarm(
+  id: string,
+  timeMs: number
+): Promise<'exact' | 'inexact'> {
+  return native().scheduleAlarm(id, timeMs);
+}
+
+export function cancelAlarm(
+  id: string
+): Promise<boolean> {
+  return native().cancelAlarm(id);
 }

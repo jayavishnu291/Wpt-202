@@ -117,7 +117,25 @@ class AlarmEngineModule : Module() {
 
             true
         }
+AsyncFunction("scheduleAlarm") { alarmId: String, timeMs: Double ->
 
+    val id = AlarmStore.nativeId(context, alarmId)
+
+    AlarmScheduler.schedule(
+        context,
+        id,
+        timeMs.toLong()
+    )
+}
+
+AsyncFunction("cancelAlarm") { alarmId: String ->
+
+    val id = AlarmStore.nativeId(context, alarmId)
+
+    AlarmScheduler.cancel(context, id)
+
+    true
+}
         AsyncFunction("scheduleTestAlarm") { timeMs: Double ->
 
             AlarmScheduler.schedule(

@@ -1,0 +1,80 @@
+import { Platform } from 'react-native';
+import * as AlarmEngine from '../../modules/alarm-engine/src';
+import type { Alarm } from '../data/repos/alarms';
+export function calculateNextAlarmTime(
+  time: string,
+  repeatDays: number[],
+  now: Date = new Date(),
+): number {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    throw new Error('Invalid alarm time');
+  }
+
+  if (repeatDays.some(
+    day => !Number.isInteger(day) || day < 0 || day > 6
+  )) {
+    throw new Error('Invalid repeat day');
+  }
+
+  const [hours, minutes] = time.split(':').map(Number);
+
+  for (let offset = 0; offset <= 7; offset++) {
+    const candidate = new Date(now);
+
+    candidate.setDate(now.getDate() + offset);
+    candidate.setHours(hours, minutes, 0, 0);
+
+    if (candidate.getTime() <= now.getTime()) {
+      continue;
+    }
+
+    if (
+      repeatDays.length === 0 ||
+      repeatDays.includes(candidate.getDay())
+    ) {
+      return candidate.getTime();
+    }
+  }
+
+  throw new Error('Unable to calculate next alarm');
+}
+export async function syncNativeAlarm(
+  alarm: Alarm,
+): Promise<void> {
+  if (Platform.OS !== 'android') {
+    return;
+  }
+
+  if (!AlarmEngine.isAvailable()) {
+    throw new Error('Native alarm engine unavailable');
+  }
+
+  if (!alarm.enabled) {
+    await AlarmEngine.cancelAlarm(alarm.id);
+    return;
+  }
+
+  const triggerTime = calculateNextAlarmTime(
+    alarm.time,
+    alarm.repeat_days,
+  );
+
+  await AlarmEngine.scheduleAlarm(
+    alarm.id,
+    triggerTime,
+  );
+}
+
+export async function removeNativeAlarm(
+  id: string,
+): Promise<void> {
+  if (Platform.OS !== 'android') {
+    return;
+  }
+
+  if (!AlarmEngine.isAvailable()) {
+    throw new Error('Native alarm engine unavailable');
+  }
+
+  await AlarmEngine.cancelAlarm(id);
+}

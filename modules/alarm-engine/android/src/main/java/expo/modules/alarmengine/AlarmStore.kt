@@ -6,6 +6,36 @@ import org.json.JSONObject
 internal object AlarmStore {
   private const val PREF = "wpt202_h2_alarms"
   private const val KEY = "alarms"
+  private const val ID_PREF = "wpt202_alarm_ids"
+
+@Synchronized
+fun nativeId(context: Context, alarmId: String): Int {
+    require(alarmId.isNotBlank())
+
+    val prefs = storage(context)
+        .getSharedPreferences(ID_PREF, Context.MODE_PRIVATE)
+
+    val existing = prefs.getInt("id:$alarmId", -1)
+
+    if (existing > 0) {
+        return existing
+    }
+
+    val nextId = prefs.getInt("next_id", 2000)
+
+    require(nextId in 2000 until Int.MAX_VALUE)
+
+    check(
+        prefs.edit()
+            .putInt("id:$alarmId", nextId)
+            .putInt("next_id", nextId + 1)
+            .commit()
+    ) {
+        "Unable to save native alarm ID"
+    }
+
+    return nextId
+}
   private fun storage(context: Context): Context = context.createDeviceProtectedStorageContext()
   @Synchronized fun save(context: Context, id: Int, whenMs: Long) {
     val data = read(context)
