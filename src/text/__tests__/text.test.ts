@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { en } from "../en";
 import { t, type TextKey } from "../t";
-import { appConfig } from "../../../config/app";
+import { appConfig } from "../../../appConfig";
 
 (globalThis as any).__DEV__ = true;
 const root = path.resolve(__dirname, "../../..");
@@ -181,7 +181,7 @@ test("PRD 17 sentences appear in en.ts only, nowhere else in src (checklist step
   for (const [where, key, expected] of prd.filter(([w]) => w.startsWith("17"))) {
     const needle = expected.replace(name, "{appName}");
     const hits = files.filter((f) => fs.readFileSync(f, "utf8").includes(needle) || fs.readFileSync(f, "utf8").includes(expected));
-    assert.deepEqual(hits.map((f) => path.relative(root, f)), ["src/text/en.ts"], `${where}: ${key}`);
+  assert.deepEqual(hits.map((f) => path.relative(root, f).replace(/\\/g, "/")), ["src/text/en.ts"], `${where}: ${key}`);
   }
 });
 

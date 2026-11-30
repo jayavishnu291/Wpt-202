@@ -24,12 +24,12 @@ import {
   getFocusStage,
   SECONDS_PER_MINUTE,
 } from '../../domain/focus';
-import { t } from '../../../t';
+import { t } from '../../text/t';
 import { FocusFlowerCanvas } from '../../ui/focus/FocusFlowerCanvas';
-import { ColorTheme, useTheme } from '../../ui/theme/colors';
+import { useTheme, type ThemeColors } from '../../ui/theme';
 
 export default function FocusRunningScreen() {
-  const { colors: theme } = useTheme('day');
+  const { colors: theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const params = useLocalSearchParams<{
@@ -178,7 +178,7 @@ export default function FocusRunningScreen() {
             durationMinutes={durationMinutes}
             size={240}
             showRing={true}
-            themeMode="day"
+            themeMode={mode}
           />
         </View>
 
@@ -280,11 +280,11 @@ export default function FocusRunningScreen() {
   );
 }
 
-function createStyles(theme: ColorTheme) {
+function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: theme.bg,
+      backgroundColor: theme.background,
     },
     devChip: {
       position: 'absolute',
@@ -356,7 +356,7 @@ function createStyles(theme: ColorTheme) {
       justifyContent: 'center',
     },
     passButtonDisabled: {
-      backgroundColor: theme.disabledBg,
+      backgroundColor: theme.disabledBackground,
       borderColor: theme.border,
     },
     passButtonText: {

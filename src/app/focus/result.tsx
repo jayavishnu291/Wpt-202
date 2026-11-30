@@ -12,12 +12,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { rules } from '../../../config/rules';
-import { t } from '../../../t';
+import { t } from '../../text/t';
 import { FocusFlowerCanvas } from '../../ui/focus/FocusFlowerCanvas';
-import { ColorTheme, useTheme } from '../../ui/theme/colors';
+import { useTheme, type ThemeColors } from '../../ui/theme';
 
 export default function FocusResultScreen() {
-  const { colors: theme } = useTheme('day');
+  const { colors: theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const params = useLocalSearchParams<{
@@ -66,7 +66,7 @@ export default function FocusResultScreen() {
             durationMinutes={durationMinutes}
             size={160}
             showRing={false}
-            themeMode="day"
+            themeMode={mode}
           />
         </View>
 
@@ -113,11 +113,20 @@ export default function FocusResultScreen() {
   );
 }
 
-function createStyles(theme: ColorTheme) {
+function withAlpha(hex: string, alpha: number): string {
+  const raw = hex.replace('#', '');
+  const full = raw.length === 3 ? raw.split('').map((char) => char + char).join('') : raw;
+  const red = parseInt(full.slice(0, 2), 16);
+  const green = parseInt(full.slice(2, 4), 16);
+  const blue = parseInt(full.slice(4, 6), 16);
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
+
+function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: theme.bg,
+      backgroundColor: theme.background,
     },
     content: {
       flex: 1,
@@ -133,7 +142,7 @@ function createStyles(theme: ColorTheme) {
       width: 160,
       height: 160,
       borderRadius: 80,
-      backgroundColor: theme.accentMuted,
+      backgroundColor: withAlpha(theme.accent, 0.12),
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: 24,

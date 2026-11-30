@@ -27,13 +27,13 @@ import {
   stepCustomDuration,
 } from '../../domain/focus';
 import { getSettings, saveSettings } from '../../services/data';
-import { t } from '../../../t';
+import { t } from '../../text/t';
 import { appConfig } from '../../../appConfig';
 import { FocusFlowerCanvas } from '../../ui/focus/FocusFlowerCanvas';
-import { ColorTheme, useTheme } from '../../ui/theme/colors';
+import { useTheme, type ThemeColors } from '../../ui/theme';
 
 export default function FocusSetupScreen() {
-  const { colors: theme } = useTheme('day');
+  const { colors: theme, mode } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const presets = rules.focus.presetsMinutes;
@@ -133,7 +133,7 @@ export default function FocusSetupScreen() {
             seed={42}
             durationMinutes={effectiveDuration}
             size={96}
-            themeMode="day"
+            themeMode={mode}
           />
         </View>
 
@@ -298,11 +298,11 @@ export default function FocusSetupScreen() {
   );
 }
 
-function createStyles(theme: ColorTheme) {
+function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: theme.bg,
+      backgroundColor: theme.background,
     },
     header: {
       height: 48,
@@ -385,7 +385,7 @@ function createStyles(theme: ColorTheme) {
       justifyContent: 'center',
     },
     stepperButtonDisabled: {
-      backgroundColor: theme.disabledBg,
+      backgroundColor: theme.disabledBackground,
       borderColor: theme.border,
     },
     stepperButtonText: {
@@ -430,7 +430,7 @@ function createStyles(theme: ColorTheme) {
       color: theme.accent,
     },
     warningBanner: {
-      backgroundColor: theme.warningBg,
+      backgroundColor: theme.warningBackground,
       borderRadius: 14,
       padding: 12,
       flexDirection: 'row',

@@ -9,6 +9,7 @@ import {
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { getDatabase } from '../services/data';
+import { ThemeProvider } from '../ui/theme';
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
@@ -39,6 +40,7 @@ export default function RootLayout() {
   if (error) {
     return (
       <View style={styles.container}>
+        {/* text-ok: fallback error text */}
         <Text>Unable to initialize the database.</Text>
       </View>
     );
@@ -53,13 +55,13 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <ThemeProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="dev/session-monitor" />
       </Stack>
-    </>
+    </ThemeProvider>
   );
 }
 
