@@ -23,6 +23,15 @@ export const rules = {
 
     // Tech Architecture 11.1: rare flower probability
     rareFlowerChance: { numerator: 1, denominator: 5 },
+
+    // G5 focus rules: placeholder dummy count, developer speed-up, and flower stage thresholds
+    dummyBlockedAppsCount: 4,
+    devSpeedMultiplier: 60,
+    stageThresholds: {
+      seedMax: 0.25,
+      sproutMax: 0.50,
+      budMax: 1.00,
+    },
   },
 
   night: {

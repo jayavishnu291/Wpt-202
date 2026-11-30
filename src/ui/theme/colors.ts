@@ -1,8 +1,39 @@
-/**
- * Theme colours for the Day and Night looks (G3).
- */
-export type ThemeMode = "day" | "night";
+import { useColorScheme } from 'react-native';
+import { colors, ColorTheme, ThemeMode } from './tokens';
 
+export { colors, ColorTheme, ThemeMode };
+
+export interface ThemeState {
+  colors: ColorTheme;
+  mode: ThemeMode;
+  isNight: boolean;
+}
+
+export function getThemeColors(mode: ThemeMode = 'day'): ColorTheme {
+  return colors[mode];
+}
+
+export function useTheme(modeOverride?: ThemeMode): ThemeState {
+  const scheme = useColorScheme();
+  const mode: ThemeMode =
+    modeOverride ?? (scheme === 'dark' ? 'night' : 'day');
+
+  return {
+    colors: colors[mode],
+    mode,
+    isNight: mode === 'night',
+  };
+}
+
+export function useDayTheme(): ThemeState {
+  return useTheme('day');
+}
+
+export function useThemeColors(modeOverride?: ThemeMode): ColorTheme {
+  return useTheme(modeOverride).colors;
+}
+
+/** Backward-compatible Golf theme shape used by G1/G4 and navigation screens. */
 export type ThemeColors = {
   background: string;
   surface: string;
@@ -37,75 +68,46 @@ export type ThemeColors = {
   disabledText: string;
 };
 
-export const dayColors: ThemeColors = {
-  background: "#F7F5EF",
-  surface: "#FFFFFF",
-  card: "#FFFFFF",
-  cardBg: "#FFFFFF",
-  cardBorder: "#E7E4DC",
-  // text-ok: theme colour token, not on-screen text
-  text: "#1E2430",
-  textSoft: "#55606E",
-  mutedText: "#55606E",
-  textSecondary: "#55606E",
-  accent: "#3A7D44",
-  accentPressed: "#285A30",
-  onAccent: "#FFFFFF",
-  primaryButtonBg: "#3A7D44",
-  primaryButtonText: "#FFFFFF",
-  secondaryButtonBg: "#FFFFFF",
-  secondaryButtonBorder: "#3A7D44",
-  secondaryButtonText: "#3A7D44",
-  starGold: "#F5D76E",
-  faintStarOpacity: 0.4,
-  border: "#E7E4DC",
-  danger: "#B3261E",
-  warningBackground: "#FFF4D6",
-  warnBg: "#FFF4D6",
-  bannerBackground: "#FFF4D6",
-  warningText: "#6B4E00",
-  warnText: "#6B4E00",
-  controlOff: "#7F8491",
-  overlay: "rgba(30, 36, 48, 0.45)",
-  disabledBackground: "#E7E4DC",
-  disabledBg: "#E7E4DC",
-  disabledText: "#6B7280",
-};
+function createLegacyTheme(palette: ColorTheme, isNight: boolean): ThemeColors {
+  return {
+    background: palette.bg,
+    surface: palette.surface,
+    card: palette.surface,
+    cardBg: palette.surface,
+    cardBorder: palette.border,
+    text: palette.text,
+    textSoft: palette.textSecondary,
+    mutedText: palette.textSecondary,
+    textSecondary: palette.textSecondary,
+    accent: palette.accent,
+    accentPressed: isNight ? '#D4B545' : '#285A30',
+    onAccent: palette.onAccent,
+    primaryButtonBg: palette.accent,
+    primaryButtonText: palette.onAccent,
+    secondaryButtonBg: palette.surface,
+    secondaryButtonBorder: palette.accent,
+    secondaryButtonText: palette.accent,
+    starGold: '#F5D76E',
+    faintStarOpacity: 0.4,
+    border: palette.border,
+    danger: palette.danger,
+    warningBackground: palette.warningBg,
+    warnBg: palette.warningBg,
+    bannerBackground: palette.warningBg,
+    warningText: palette.warningText,
+    warnText: palette.warningText,
+    controlOff: isNight ? '#6B7390' : '#7F8491',
+    overlay: isNight
+      ? 'rgba(0, 0, 0, 0.6)'
+      : 'rgba(30, 36, 48, 0.45)',
+    disabledBackground: palette.disabledBg,
+    disabledBg: palette.disabledBg,
+    disabledText: palette.disabledText,
+  };
+}
 
-export const nightColors: ThemeColors = {
-  background: "#0B1020",
-  surface: "#161C30",
-  card: "#161C30",
-  cardBg: "#161C30",
-  cardBorder: "#232A40",
-  // text-ok: theme colour token, not on-screen text
-  text: "#E8ECF5",
-  textSoft: "#A8B0C4",
-  mutedText: "#A8B0C4",
-  textSecondary: "#A8B0C4",
-  accent: "#F5D76E",
-  accentPressed: "#D4B545",
-  onAccent: "#0B1020",
-  primaryButtonBg: "#F5D76E",
-  primaryButtonText: "#0B1020",
-  secondaryButtonBg: "#161C30",
-  secondaryButtonBorder: "#F5D76E",
-  secondaryButtonText: "#F5D76E",
-  starGold: "#F5D76E",
-  faintStarOpacity: 0.4,
-  border: "#232A40",
-  danger: "#FF8A80",
-  warningBackground: "#33290A",
-  warnBg: "#33290A",
-  bannerBackground: "#33290A",
-  warningText: "#F5D76E",
-  warnText: "#F5D76E",
-  controlOff: "#6B7390",
-  overlay: "rgba(0, 0, 0, 0.6)",
-  disabledBackground: "#232A40",
-  disabledBg: "#232A40",
-  disabledText: "#8A92A6",
-};
+export const dayColors: ThemeColors = createLegacyTheme(colors.day, false);
+export const nightColors: ThemeColors = createLegacyTheme(colors.night, true);
 
 export const themeColors: Record<ThemeMode, ThemeColors> = {
   day: dayColors,

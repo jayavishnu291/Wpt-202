@@ -342,10 +342,14 @@ export const en = {
     resultHome: "Back to Home",
     // S-11 Focus setup
     setupTitle: "Focus", // PROPOSED
+    howLong: "How long?", // W2 design pack S-11
     custom: "Custom",
     blockingCount: "Blocking: {count} apps", // PRD FR-FO-02 "Blocking: N apps"
     blockingCountOne: "Blocking: {count} app",
     blockingEdit: "Edit", // PROPOSED ("an edit link")
+    blockingHint: "App blocking list can be configured in Settings.",
+    stepperLess: "Less time",
+    stepperMore: "More time",
     labelStudy: "Study",
     labelWork: "Work",
     labelReading: "Reading",
@@ -355,12 +359,17 @@ export const en = {
     // S-12 Focus in progress
     runTitle: "Focus in progress", // PRD N-06
     timeLeft: "{time} left", // PROPOSED
+    growing: "Your flower is growing", // W2 design pack S-12
+    passUsed: "Pass used", // W2 design pack S-12
+    devSpeedUp: "x60 (dev)", // W2 design pack S-12
+    devSpeedUpActive: "x60 (ON)",
     stageSeed: "Seed", stageSprout: "Sprout", stageBud: "Bud", stageBloom: "Bloom", // PRD FR-FO-05 stage names
     takePass: "Take a pass", // PRD FR-FO-04
     giveUp: "Give up",
     giveUpConfirm: "End now? Your flower will stay a bud.", // PRD FR-FO-10
     giveUpYes: "End session", // PROPOSED
     giveUpNo: "Keep going", // PROPOSED
+    endNow: "End now", // W2 design pack S-12
     reminderDuringFocus: "Finish or end your focus to start your night.",
     // S-13 Focus result
     resultTitle: "Focus result", // PROPOSED
@@ -375,7 +384,7 @@ export const en = {
     passTimeLeft: "{time} left", // PROPOSED
     // S-16 Focus question
     questionTitle: "Quick question", // PROPOSED
-    questionBody: "The app was closed while you were away. Did you use other apps during your session?", // PRD 17 S16
+    questionBody: "{appName} was closed while you were away. Did you use other apps during your session?", // PRD 17 S16
     questionNo: "No",
     questionYes: "Yes",
     questionNote: "Your answer can't be changed.", // PROPOSED (PRD FR-FO-19: cannot be changed)
