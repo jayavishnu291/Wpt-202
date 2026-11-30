@@ -18,6 +18,7 @@ export const en = {
     cancel: "Cancel", // PROPOSED
     estimate: "(estimate)",
     done: "Done", // PROPOSED
+    continue: "Continue", // PROPOSED
     fix: "Fix", // PRD AC-ON-3
     later: "Later", // PRD FR-ON-10
     next: "Next", // PRD FR-ON-03
@@ -545,6 +546,56 @@ export const en = {
     skipNext: "Skip next alarm", // PRD FR-AL-13
     save: "Save",
     delete: "Delete alarm", // PROPOSED
+  },
+
+  // ---- Time picker (G3): labels read by screen readers ---------------------
+  timePicker: {
+    hour: "Hour", // PROPOSED
+    minute: "Minute", // PROPOSED
+    hourUp: "Increase hour", // PROPOSED
+    hourDown: "Decrease hour", // PROPOSED
+    minuteUp: "Increase minute", // PROPOSED
+    minuteDown: "Decrease minute", // PROPOSED
+  },
+
+  // ---- Component gallery (G3, developer-only screen) -----------------------
+  devGallery: {
+    screenTitle: "Component gallery", // PROPOSED
+    devOnly: "Developer tool. Users never see this screen.", // PROPOSED
+    nightSwitch: "Night theme", // PROPOSED
+    bothSwitch: "Show Day and Night together", // PROPOSED
+    dayHeading: "Day theme", // PROPOSED
+    nightHeading: "Night theme", // PROPOSED
+    sectionText: "Text styles", // PROPOSED
+    sectionButtons: "Buttons", // PROPOSED
+    sectionCard: "Card", // PROPOSED
+    sectionToggle: "Toggle", // PROPOSED
+    sectionTime: "Time picker", // PROPOSED
+    sectionBanner: "Banner", // PROPOSED
+    sectionSheet: "Bottom sheet", // PROPOSED
+    sampleDisplay: "Display: big headline", // PROPOSED
+    sampleTitle: "Title: screen title", // PROPOSED
+    sampleHeading: "Heading: section heading", // PROPOSED
+    sampleBody: "Body: normal reading text in Nunito.", // PROPOSED
+    sampleBodyStrong: "Body strong: emphasised text", // PROPOSED
+    sampleSmall: "Small: compact secondary text", // PROPOSED
+    sampleCaption: "Caption: hints and small notes", // PROPOSED
+    sampleButton: "Button: label style", // PROPOSED
+    sampleTimer: "00:25:00", // PROPOSED
+    primary: "Primary button", // PROPOSED
+    primaryDisabled: "Primary, disabled", // PROPOSED
+    secondary: "Secondary button", // PROPOSED
+    secondaryDisabled: "Secondary, disabled", // PROPOSED
+    continueBtn: "Continue", // PROPOSED
+    cardTitle: "Card title", // PROPOSED
+    cardBody: "A card groups related things on a surface.", // PROPOSED
+    toggleOff: "Toggle, off", // PROPOSED
+    toggleOn: "Toggle, on", // PROPOSED
+    toggleDisabled: "Toggle, on and disabled", // PROPOSED
+    timeValue: "Chosen time: {time}", // PROPOSED
+    fixPressed: "Fix pressed {count} times", // PROPOSED
+    fixPressedOne: "Fix pressed once", // PROPOSED
+    openSheet: "Open permission sheet", // PROPOSED
   },
 
   // ---- S-40 to S-42 Morning ------------------------------------------------
