@@ -24,17 +24,7 @@ const COLORS = {
 
 type BrandGuideId = keyof typeof en.brandGuide;
 
-const GUIDE_IDS: readonly BrandGuideId[] = [
-  'xiaomi',
-  'oppo',
-  'realme',
-  'oneplus',
-  'vivo',
-  'samsung',
-  'huawei',
-  'tecno',
-  'infinix',
-];
+const GUIDE_IDS = Object.keys(en.brandGuide) as BrandGuideId[];
 
 function stepKeysFor(guideId: BrandGuideId): TextKey[] {
   return Object.keys(en.brandGuide[guideId])
