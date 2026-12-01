@@ -339,7 +339,7 @@ export const en = {
     passTimeLeft: "{time} left", // PROPOSED
     // S-16 Focus question
     questionTitle: "Quick question", // PROPOSED
-    questionBody: "{appName} was closed while you were away. Did you use other apps during your session?", // PRD 17 S16
+    questionBody: "The app was closed while you were away. Did you use other apps during your session?", // PRD 17 S16
     questionNo: "No",
     questionYes: "Yes",
     questionNote: "Your answer can't be changed.", // PROPOSED (PRD FR-FO-19: cannot be changed)
