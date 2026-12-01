@@ -8,6 +8,9 @@ import {
   Text,
   View,
 } from 'react-native';
+import { needsBrandGuide } from '../../domain/brandGuide';
+import { getCurrentDeviceInfo } from '../../services/deviceInfoService';
+import { en } from '../../text/en';
 import { t, type TextKey } from '../../text/t';
 
 const COLORS = {
@@ -21,14 +24,7 @@ const COLORS = {
   border: '#E6E4DC',
 };
 
-const GUIDES = [
-  { id: 'xiaomi' },
-  { id: 'samsung' },
-  { id: 'oneplus' },
-  { id: 'vivo' },
-  { id: 'huawei' },
-  { id: 'pixel' },
-] as const;
+const GUIDES = Object.keys(en.brandGuide) as (keyof typeof en.brandGuide)[];
 
 const TOP_SPACE =
   Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) + 16 : 56;
@@ -42,6 +38,12 @@ export default function OemGuideScreen({
   onContinue,
   onBack,
 }: OemGuideScreenProps) {
+  const brand = getCurrentDeviceInfo().brand ?? '';
+  const guideId = needsBrandGuide(brand)
+    ? GUIDES.find((id) => id === brand.trim().toLowerCase())
+    : undefined;
+  const guides = guideId ? [guideId] : [];
+
   return (
     <View style={styles.root}>
       <ScrollView
@@ -64,10 +66,10 @@ export default function OemGuideScreen({
           {t('onboarding.oemGuide.subtitle')}
         </Text>
 
-        {GUIDES.map((guide) => (
-          <View key={guide.id} style={styles.card}>
+        {guides.map((guideId) => (
+          <View key={guideId} style={styles.card}>
             <Text style={styles.brand}>
-              {t(`onboarding.oemGuide.${guide.id}.brand`)}
+              {t(`brandGuide.${guideId}.brands` as TextKey)}
             </Text>
 
             {[1, 2, 3, 4].map((stepNumber) => (
@@ -76,7 +78,7 @@ export default function OemGuideScreen({
                   <Text style={styles.stepNumberText}>{stepNumber}</Text>
                 </View>
                 <Text style={styles.stepText}>
-                  {t(`onboarding.oemGuide.${guide.id}.step${stepNumber}` as TextKey)}
+                  {t(`brandGuide.${guideId}.step${stepNumber}` as TextKey)}
                 </Text>
               </View>
             ))}

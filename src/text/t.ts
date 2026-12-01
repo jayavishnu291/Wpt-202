@@ -11,7 +11,9 @@ declare const __DEV__: boolean | undefined;
 
 type Paths<T, P extends string = ""> = T extends string
   ? P
-  : { [K in keyof T & string]: Paths<T[K], P extends "" ? K : `${P}.${K}`> }[keyof T & string];
+  : T extends object
+    ? { [K in keyof T & string]: Paths<T[K], P extends "" ? K : `${P}.${K}`> }[keyof T & string]
+    : never;
 
 /** Every valid key, e.g. "focus.resultBloom". A typo is a compile error. */
 export type TextKey = Paths<typeof en>;
