@@ -10,6 +10,7 @@ const SCREENS: { href: string; label: string; platform: 'android' | 'ios' | 'bot
   { href: '/dev/blocking', label: 'H3 · Blocking (FC-4)', platform: 'android' },
   { href: '/dev/alarmkit', label: 'H4 · iPhone AlarmKit (FC-10, 1, 3, 7)', platform: 'ios' },
   { href: '/dev/lifecycle', label: 'H5 · iPhone lock and app-closed (FC-2, 8)', platform: 'ios' },
+    { href: '/dev/device-info', label: 'I8 · Device info', platform: 'both' },
 ];
 
 export default function DevToolsScreen() {
