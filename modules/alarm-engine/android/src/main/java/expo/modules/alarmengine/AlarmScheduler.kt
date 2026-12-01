@@ -1,4 +1,3 @@
-
 package expo.modules.alarmengine
 
 import android.app.AlarmManager
@@ -15,7 +14,7 @@ internal object AlarmScheduler {
         ) as AlarmManager
 
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            manager.canScheduleExactAlarms()
+                manager.canScheduleExactAlarms()
     }
 
     fun schedule(
@@ -44,7 +43,7 @@ internal object AlarmScheduler {
             id,
             ringIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or
-                PendingIntent.FLAG_IMMUTABLE
+                    PendingIntent.FLAG_IMMUTABLE
         )
 
         val mode = if (canScheduleExact(context)) {
@@ -57,7 +56,7 @@ internal object AlarmScheduler {
 
                 addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP
                 )
             }
 
@@ -66,7 +65,7 @@ internal object AlarmScheduler {
                 id,
                 showIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or
-                    PendingIntent.FLAG_IMMUTABLE
+                        PendingIntent.FLAG_IMMUTABLE
             )
 
             manager.setAlarmClock(
@@ -91,6 +90,7 @@ internal object AlarmScheduler {
         }
 
         AlarmStore.save(context, id, whenMs)
+        AlarmStore.saveTimeZone(context, id)
 
         AlarmEngineConfig.log(
             context,
@@ -117,7 +117,7 @@ internal object AlarmScheduler {
             id,
             intent,
             PendingIntent.FLAG_NO_CREATE or
-                PendingIntent.FLAG_IMMUTABLE
+                    PendingIntent.FLAG_IMMUTABLE
         )
 
         if (pi != null) {
@@ -126,6 +126,7 @@ internal object AlarmScheduler {
         }
 
         AlarmStore.remove(context, id)
+        AlarmStore.removeScheduleDetails(context, id)
 
         AlarmEngineConfig.log(
             context,

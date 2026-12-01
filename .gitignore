@@ -47,3 +47,5 @@ yarn-error.*
 site/public/
 
 
+# Generated native module build outputs
+modules/*/android/build/

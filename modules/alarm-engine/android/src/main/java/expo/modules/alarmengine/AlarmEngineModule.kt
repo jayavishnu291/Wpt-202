@@ -1,4 +1,3 @@
-
 package expo.modules.alarmengine
 
 import android.app.NotificationManager
@@ -19,11 +18,10 @@ class AlarmEngineModule : Module() {
 
         Name("AlarmEngine")
 
-        Function("configure") {
-            texts: Map<String, Any?>,
-            rampStartPercent: Int,
-            rampEndPercent: Int,
-            rampSeconds: Int ->
+        Function("configure") { texts: Map<String, Any?>,
+                                rampStartPercent: Int,
+                                rampEndPercent: Int,
+                                rampSeconds: Int ->
 
             AlarmEngineConfig.saveTexts(context, texts)
 
@@ -54,17 +52,16 @@ class AlarmEngineModule : Module() {
                 "model" to Build.MODEL,
 
                 "exactAlarmsAllowed" to
-                    AlarmScheduler.canScheduleExact(context),
+                        AlarmScheduler.canScheduleExact(context),
 
                 "notificationsAllowed" to
-                    nm.areNotificationsEnabled(),
+                        nm.areNotificationsEnabled(),
 
                 "fullScreenAllowed" to
-                    (Build.VERSION.SDK_INT < 34 ||
-                        nm.canUseFullScreenIntent()),
+                        (Build.VERSION.SDK_INT < 34 ||
+                                nm.canUseFullScreenIntent()),
 
-                "scheduled" to AlarmStore.all(context).map {
-                    (id, at) ->
+                "scheduled" to AlarmStore.all(context).map { (id, at) ->
                     mapOf(
                         "id" to id,
                         "at" to at.toDouble()
@@ -117,26 +114,37 @@ class AlarmEngineModule : Module() {
 
             true
         }
-AsyncFunction("scheduleAlarm") { alarmId: String, timeMs: Double ->
+        AsyncFunction("scheduleAlarm") {
+    alarmId: String,
+    timeMs: Double,
+    localTime: String,
+    repeatDays: List<Int> ->
 
-    val id = AlarmStore.nativeId(context, alarmId)
+            val id = AlarmStore.nativeId(context, alarmId)
+            AlarmStore.saveScheduleDetails(
+    context,
+    id,
+    localTime,
+    repeatDays
+)
 
-    AlarmScheduler.schedule(
-        context,
-        id,
-        timeMs.toLong()
-    )
-}
+            AlarmScheduler.schedule(
+                context,
+                id,
+                timeMs.toLong()
+            )
+        }
 
-AsyncFunction("cancelAlarm") { alarmId: String ->
+        AsyncFunction("cancelAlarm") { alarmId: String ->
 
-    val id = AlarmStore.nativeId(context, alarmId)
+            val id = AlarmStore.nativeId(context, alarmId)
 
-    AlarmScheduler.cancel(context, id)
+            AlarmScheduler.cancel(context, id)
 
-    true
-}
+            true
+        }
         AsyncFunction("scheduleTestAlarm") { timeMs: Double ->
+
 
             AlarmScheduler.schedule(
                 context,

@@ -48,12 +48,10 @@ export async function syncNativeAlarm(
   if (!AlarmEngine.isAvailable()) {
     throw new Error('Native alarm engine unavailable');
   }
-
-  if (!alarm.enabled) {
+    if (!alarm.enabled) {
     await AlarmEngine.cancelAlarm(alarm.id);
     return;
   }
-
   const triggerTime = calculateNextAlarmTime(
     alarm.time,
     alarm.repeat_days,
@@ -62,6 +60,8 @@ export async function syncNativeAlarm(
   await AlarmEngine.scheduleAlarm(
     alarm.id,
     triggerTime,
+    alarm.time,
+    alarm.repeat_days,
   );
 }
 

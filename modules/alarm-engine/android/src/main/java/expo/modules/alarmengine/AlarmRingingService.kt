@@ -18,36 +18,34 @@ class AlarmRingingService : Service() {
     private var rampStep = 0
 
 
+    private val rampStartFraction
+        get() = AlarmEngineConfig.rampStart(this) / 100f
 
+    private val rampEndFraction
+        get() = AlarmEngineConfig.rampEnd(this) / 100f
 
-private val rampStartFraction
-    get() = AlarmEngineConfig.rampStart(this) / 100f
+    private val rampSteps
+        get() = AlarmEngineConfig.rampSeconds(this).coerceAtLeast(1)
 
-private val rampEndFraction
-    get() = AlarmEngineConfig.rampEnd(this) / 100f
+    private val rampRunnable = object : Runnable {
+        override fun run() {
+            val p = player ?: return
 
-private val rampSteps
-    get() = AlarmEngineConfig.rampSeconds(this).coerceAtLeast(1)
+            val progress = rampStep / rampSteps.toFloat()
 
-private val rampRunnable = object : Runnable {
-    override fun run() {
-        val p = player ?: return
+            val volume = (
+                    rampStartFraction +
+                            (rampEndFraction - rampStartFraction) * progress
+                    ).coerceIn(0f, 1f)
 
-        val progress = rampStep / rampSteps.toFloat()
+            p.setVolume(volume, volume)
 
-        val volume = (
-            rampStartFraction +
-            (rampEndFraction - rampStartFraction) * progress
-        ).coerceIn(0f, 1f)
-
-        p.setVolume(volume, volume)
-
-        if (rampStep < rampSteps) {
-            rampStep++
-            rampHandler.postDelayed(this, 1000L)
+            if (rampStep < rampSteps) {
+                rampStep++
+                rampHandler.postDelayed(this, 1000L)
+            }
         }
     }
-}
     private var usedServiceType = "none"
     private val channelId = "wpt202_h2_ringing_v2"
     private val notificationId = 4001
@@ -93,8 +91,8 @@ private val rampRunnable = object : Runnable {
             putExtra("alarm_id", alarmId)
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP
             )
         }
 
@@ -104,7 +102,7 @@ private val rampRunnable = object : Runnable {
                 alarmId,
                 ringIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or
-                PendingIntent.FLAG_IMMUTABLE
+                        PendingIntent.FLAG_IMMUTABLE
             )
 
         val stopIntent = Intent(
@@ -120,7 +118,7 @@ private val rampRunnable = object : Runnable {
                 alarmId,
                 stopIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or
-                PendingIntent.FLAG_IMMUTABLE
+                        PendingIntent.FLAG_IMMUTABLE
             )
 
         val notification =
@@ -128,8 +126,8 @@ private val rampRunnable = object : Runnable {
                 .setSmallIcon(
                     android.R.drawable.ic_lock_idle_alarm
                 )
-               .setContentTitle(AlarmEngineConfig.text(this, "title", "Alarm"))
-.setContentText(AlarmEngineConfig.text(this, "body", ""))
+                .setContentTitle(AlarmEngineConfig.text(this, "title", "Alarm"))
+                .setContentText(AlarmEngineConfig.text(this, "body", ""))
                 .setCategory(
                     NotificationCompat.CATEGORY_ALARM
                 )
@@ -157,46 +155,46 @@ private val rampRunnable = object : Runnable {
 
         try {
 
-if (Build.VERSION.SDK_INT >= 34) {
+            if (Build.VERSION.SDK_INT >= 34) {
 
-    usedServiceType = try {
+                usedServiceType = try {
 
-        startForeground(
-            notificationId,
-            notification,
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
-        )
+                    startForeground(
+                        notificationId,
+                        notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+                    )
 
-        "systemExempted"
+                    "systemExempted"
 
-    } catch (e: Exception) {
+                } catch (e: Exception) {
 
-        Log.w(
-            "WPT202AlarmEngine",
-            "systemExempted refused, using mediaPlayback",
-            e
-        )
+                    Log.w(
+                        "WPT202AlarmEngine",
+                        "systemExempted refused, using mediaPlayback",
+                        e
+                    )
 
-        startForeground(
-            notificationId,
-            notification,
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-        )
+                    startForeground(
+                        notificationId,
+                        notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                    )
 
-        "mediaPlayback"
-    }
+                    "mediaPlayback"
+                }
 
-} else if (Build.VERSION.SDK_INT >= 29) {
+            } else if (Build.VERSION.SDK_INT >= 29) {
 
-    startForeground(
-        notificationId,
-        notification,
-        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-    )
+                startForeground(
+                    notificationId,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                )
 
-    usedServiceType = "mediaPlayback"
+                usedServiceType = "mediaPlayback"
 
-} else {
+            } else {
 
                 startForeground(
                     notificationId,
@@ -213,20 +211,20 @@ if (Build.VERSION.SDK_INT >= 34) {
             )
 
         } catch (e: Exception) {
-    Log.e(
-        "WPT202AlarmEngine",
-        "Alarm ringing failed",
-        e
-    )
+            Log.e(
+                "WPT202AlarmEngine",
+                "Alarm ringing failed",
+                e
+            )
 
-    AlarmEngineConfig.log(
-        this,
-        "ring_failed",
-        e.javaClass.simpleName
-    )
+            AlarmEngineConfig.log(
+                this,
+                "ring_failed",
+                e.javaClass.simpleName
+            )
 
-    stopRinging()
-}
+            stopRinging()
+        }
 
         return START_NOT_STICKY
     }
