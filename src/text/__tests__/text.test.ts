@@ -108,7 +108,7 @@ test("brand guide contains all nine public guides with two to four concise steps
     assert.ok(steps.length >= 2 && steps.length <= 4, `${brand} must have two to four steps`);
     for (const [key, value] of steps) {
       assert.ok(value.trim().split(/\s+/).length < 15, `${brand}.${key} must have fewer than 15 words`);
-      assert.match(value, /^(Open|Turn|Choose|Allow|Lock|Add|Tap)\b/, `${brand}.${key} must start with a verb`);
+      assert.match(value, /^(Open|Select|Turn|Choose|Allow|Lock|Add|Tap)\b/, `${brand}.${key} must start with a verb`);
       assert.equal(t(`brandGuide.${brand}.${key}` as TextKey), value);
     }
   }
