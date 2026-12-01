@@ -1,12 +1,14 @@
+import { describe, expect, it, jest } from '@jest/globals';
+
+import {
+  calculateNextAlarmTime,
+} from '../../src/services/alarmSchedule';
+
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
 }));
 
 jest.mock('../../modules/alarm-engine/src', () => ({}));
-
-import {
-  calculateNextAlarmTime,
-} from '../../src/services/alarmSchedule';
 
 describe('Android alarm scheduling', () => {
   it('schedules a future alarm today', () => {
