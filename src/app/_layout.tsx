@@ -1,4 +1,4 @@
-
+import { reconcileNativeAlarms } from '../services/alarmSchedule';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,7 +20,12 @@ export default function RootLayout() {
     let mounted = true;
 
     getDatabase()
-      .then(() => {
+      .then(async () => {
+  try {
+    await reconcileNativeAlarms();
+  } catch (err) {
+    console.error('Alarm recovery sync failed:', err);
+  }
         if (mounted) {
           setReady(true);
         }

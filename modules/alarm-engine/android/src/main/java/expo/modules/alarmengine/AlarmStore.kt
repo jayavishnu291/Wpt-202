@@ -52,6 +52,37 @@ fun removeScheduleDetails(context: Context, id: Int) {
         "Unable to remove alarm schedule"
     }
 }
+    fun getRecoveryState(
+        context: Context,
+        alarmId: String
+    ): String {
+        val prefs = storage(context)
+            .getSharedPreferences(ID_PREF, Context.MODE_PRIVATE)
+
+        val id = prefs.getInt("id:$alarmId", -1)
+
+        if (id < 0) return "null"
+
+        val nextTrigger = all(context)[id]
+
+        val missedAt = storage(context)
+            .getSharedPreferences(
+                "wpt202_missed_alarms",
+                Context.MODE_PRIVATE
+            )
+            .getLong(id.toString(), -1L)
+
+        return JSONObject()
+            .put(
+                "nextTriggerAt",
+                nextTrigger ?: JSONObject.NULL
+            )
+            .put(
+                "missedAt",
+                if (missedAt > 0) missedAt else JSONObject.NULL
+            )
+            .toString()
+    }
 fun getLocalTime(context: Context, id: Int): String? {
     return storage(context)
         .getSharedPreferences(

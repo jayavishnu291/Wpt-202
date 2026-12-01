@@ -1,3 +1,7 @@
+import {
+  listAlarms,
+  saveAlarm as saveAlarmRecord,
+} from '../data/repos/alarms';
 import { Platform } from 'react-native';
 import * as AlarmEngine from '../../modules/alarm-engine/src';
 import type { Alarm } from '../data/repos/alarms';
@@ -85,4 +89,38 @@ export async function removeNativeAlarm(
   }
 
   await AlarmEngine.cancelAlarm(id);
+}
+export async function reconcileNativeAlarms(): Promise<void> {
+  if (Platform.OS !== 'android' || !AlarmEngine.isAvailable()) {
+    return;
+  }
+
+  const alarms = await listAlarms();
+
+  for (const alarm of alarms) {
+    if (!alarm.enabled) {
+      continue;
+    }
+
+    const state = AlarmEngine.getRecoveryState(alarm.id);
+
+    if (!state || state.nextTriggerAt === null) {
+      continue;
+    }
+
+    if (state.nextTriggerAt <= Date.now()) {
+      continue;
+    }
+
+    const nextTrigger = new Date(
+      state.nextTriggerAt,
+    ).toISOString();
+
+    if (alarm.next_trigger_at !== nextTrigger) {
+      await saveAlarmRecord({
+        ...alarm,
+        next_trigger_at: nextTrigger,
+      });
+    }
+  }
 }

@@ -52,6 +52,7 @@ type AlarmEngineNative = {
 
     cancelTestAlarm: () => Promise<boolean>;
     readLog: () => string;
+    getRecoveryState: (alarmId: string) => string;
     clearLog: () => boolean;
 };
 
@@ -138,4 +139,16 @@ export function cancelAlarm(
   id: string
 ): Promise<boolean> {
   return native().cancelAlarm(id);
+}
+export type AlarmRecoveryState = {
+  nextTriggerAt: number | null;
+  missedAt: number | null;
+};
+
+export function getRecoveryState(
+  alarmId: string,
+): AlarmRecoveryState | null {
+  return JSON.parse(
+    native().getRecoveryState(alarmId),
+  ) as AlarmRecoveryState | null;
 }

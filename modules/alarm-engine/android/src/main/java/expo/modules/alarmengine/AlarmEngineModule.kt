@@ -159,7 +159,9 @@ class AlarmEngineModule : Module() {
 
             true
         }
-
+        Function("getRecoveryState") { alarmId: String ->
+            AlarmStore.getRecoveryState(context, alarmId)
+        }
         Function("readLog") {
 
             AlarmEngineConfig.readLog(context).toString()
