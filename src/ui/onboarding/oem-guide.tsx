@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { en } from '../../text/en';
 import { t, type TextKey } from '../../text/t';
 
 const COLORS = {
@@ -21,14 +22,25 @@ const COLORS = {
   border: '#E6E4DC',
 };
 
-const GUIDES = [
-  { id: 'xiaomi' },
-  { id: 'samsung' },
-  { id: 'oneplus' },
-  { id: 'vivo' },
-  { id: 'huawei' },
-  { id: 'pixel' },
-] as const;
+type BrandGuideId = keyof typeof en.brandGuide;
+
+const GUIDE_IDS: readonly BrandGuideId[] = [
+  'xiaomi',
+  'oppo',
+  'realme',
+  'oneplus',
+  'vivo',
+  'samsung',
+  'huawei',
+  'tecno',
+  'infinix',
+];
+
+function stepKeysFor(guideId: BrandGuideId): TextKey[] {
+  return Object.keys(en.brandGuide[guideId])
+    .filter((key) => key.startsWith('step'))
+    .map((key) => `brandGuide.${guideId}.${key}` as TextKey);
+}
 
 const TOP_SPACE =
   Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) + 16 : 56;
@@ -64,19 +76,19 @@ export default function OemGuideScreen({
           {t('onboarding.oemGuide.subtitle')}
         </Text>
 
-        {GUIDES.map((guide) => (
-          <View key={guide.id} style={styles.card}>
+        {GUIDE_IDS.map((guideId) => (
+          <View key={guideId} style={styles.card}>
             <Text style={styles.brand}>
-              {t(`onboarding.oemGuide.${guide.id}.brand`)}
+              {t(`brandGuide.${guideId}.brands` as TextKey)}
             </Text>
 
-            {[1, 2, 3, 4].map((stepNumber) => (
-              <View key={stepNumber} style={styles.step}>
+            {stepKeysFor(guideId).map((stepKey, index) => (
+              <View key={stepKey} style={styles.step}>
                 <View style={styles.stepNumber}>
-                  <Text style={styles.stepNumberText}>{stepNumber}</Text>
+                  <Text style={styles.stepNumberText}>{index + 1}</Text>
                 </View>
                 <Text style={styles.stepText}>
-                  {t(`onboarding.oemGuide.${guide.id}.step${stepNumber}` as TextKey)}
+                  {t(stepKey)}
                 </Text>
               </View>
             ))}

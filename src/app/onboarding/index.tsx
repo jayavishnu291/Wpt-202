@@ -6,8 +6,10 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as Device from 'expo-device';
 
 import { isOn } from '../../../config/rules';
+import { needsBrandGuide } from '../../domain/brandGuide';
 import { getSettings, saveSettings } from '../../services/data';
 import { t } from '../../text/t';
 
@@ -52,6 +54,7 @@ export default function OnboardingFlow() {
   const [errorMessage, setErrorMessage] = useState('');
 
   const reminderAvailable = isOn('SW-14');
+  const brandNeedsGuide = needsBrandGuide(Device.brand ?? '');
 
   useEffect(() => {
     let mounted = true;
@@ -167,8 +170,8 @@ export default function OnboardingFlow() {
         <PermissionSheet
           visible
           permissionType="notifications"
-          onContinue={() => setStep('oem')}
-          onNotNow={() => setStep('oem')}
+          onContinue={brandNeedsGuide ? () => setStep('oem') : handleFinish}
+          onNotNow={brandNeedsGuide ? () => setStep('oem') : handleFinish}
         />
       </View>
     );
