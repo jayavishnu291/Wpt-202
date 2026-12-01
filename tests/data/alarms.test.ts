@@ -159,4 +159,28 @@ describe('Alarm repository', () => {
 
     await expect(saveAlarm(alarm, db)).rejects.toThrow('Alarm mission is invalid.');
   });
+
+  it('persists edits and disabled state for the same alarm id', async () => {
+    const alarm: Alarm = {
+      id: 'alarm-edit',
+      time: '07:00',
+      repeat_days: [1, 2],
+      label: 'Old',
+      enabled: true,
+      mission_type: 'math',
+      level: 1,
+      count: 2,
+      sound: 'morning-bell',
+      vibration: true,
+      snooze_on: true,
+      snoozes_used: 0,
+      next_trigger_at: null,
+      skip_next: false,
+    };
+    await saveAlarm(alarm, db);
+    await saveAlarm({ ...alarm, time: '07:15', enabled: false, label: 'New' }, db);
+    await expect(listAlarms(db)).resolves.toEqual([
+      expect.objectContaining({ id: 'alarm-edit', time: '07:15', enabled: false, label: 'New' }),
+    ]);
+  });
 });

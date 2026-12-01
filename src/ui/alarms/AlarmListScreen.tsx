@@ -16,11 +16,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { rules } from '../../../config/rules';
 import { t } from '../../text/t';
 import {
-  deleteAlarm,
   listAlarms,
-  saveAlarm,
   type Alarm,
 } from '../../services/data';
+import {
+  deleteAndCancelAlarm,
+  saveAndSyncAlarm,
+  syncAllAlarms,
+} from '../../services/alarmScheduling';
 import { useTheme } from '../theme';
 
 interface Props {
@@ -61,6 +64,7 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
 
     const loadInitialAlarms = async () => {
       try {
+        await syncAllAlarms();
         const result = await listAlarms();
 
         if (active) {
@@ -102,14 +106,19 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
         enabled,
       };
 
-      await saveAlarm(updatedAlarm);
+      const result = await saveAndSyncAlarm(updatedAlarm);
+      const nextAlarm = { ...updatedAlarm, next_trigger_at: result.nextTriggerAt ?? null };
 
       if (mounted.current) {
         setAlarms((current) =>
           current.map((item) =>
-            item.id === alarm.id ? updatedAlarm : item,
+            item.id === alarm.id ? nextAlarm : item,
           ),
         );
+      }
+
+      if (enabled && !result.scheduled && result.reason === 'permission') {
+        Alert.alert(t('alarmList.permissionFixTitle'), t('alarmList.permissionFixMessage'));
       }
     } catch (error) {
       console.error('Unable to update alarm:', error);
@@ -132,7 +141,7 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
     setBusyAlarmId(alarm.id);
 
     try {
-      await deleteAlarm(alarm.id);
+      await deleteAndCancelAlarm(alarm.id);
 
       if (mounted.current) {
         setAlarms((current) =>

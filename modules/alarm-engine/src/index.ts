@@ -41,6 +41,8 @@ type AlarmEngineNative = {
     scheduleTestAlarm: (
         timeMs: number
     ) => Promise<'exact' | 'inexact'>;
+    scheduleAlarm: (id: number, timeMs: number, repeatDays: number[]) => Promise<'exact' | 'inexact'>;
+    cancelAlarm: (id: number) => Promise<boolean>;
 
     cancelTestAlarm: () => Promise<boolean>;
     readLog: () => string;
@@ -100,6 +102,18 @@ export function scheduleTestAlarm(
     timeMs: number
 ): Promise<'exact' | 'inexact'> {
     return native().scheduleTestAlarm(timeMs);
+}
+
+export function scheduleAlarm(
+    id: number,
+    timeMs: number,
+    repeatDays: number[] = [],
+): Promise<'exact' | 'inexact'> {
+    return native().scheduleAlarm(id, timeMs, repeatDays);
+}
+
+export function cancelAlarm(id: number): Promise<boolean> {
+    return native().cancelAlarm(id);
 }
 
 export function cancelTestAlarm(): Promise<boolean> {

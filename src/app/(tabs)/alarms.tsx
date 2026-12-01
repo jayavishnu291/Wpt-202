@@ -5,11 +5,8 @@ import { Alert } from 'react-native';
 import AlarmListScreen from '../../ui/alarms/AlarmListScreen';
 import AlarmEditScreen from '../../ui/alarms/AlarmEditScreen';
 
-import {
-  listAlarms,
-  saveAlarm,
-  type Alarm,
-} from '../../services/data';
+import { listAlarms, type Alarm } from '../../services/data';
+import { saveAndSyncAlarm } from '../../services/alarmScheduling';
 
 import { t } from '../../text/t';
 import { rules } from '../../../config/rules';
@@ -64,7 +61,17 @@ export default function AlarmsScreen() {
         }
       }
 
-      await saveAlarm(alarm);
+      const result = await saveAndSyncAlarm(alarm);
+      if (alarm.enabled && !result.scheduled) {
+        Alert.alert(
+          t('common.error'),
+          result.reason === 'permission'
+            ? t('alarmList.permissionFixMessage')
+            : t('alarmEdit.saveFailed'),
+        );
+      } else if (alarm.enabled && result.scheduled && result.reason === 'permission') {
+        Alert.alert(t('alarmList.permissionFixTitle'), t('alarmList.permissionFixMessage'));
+      }
 
       setEditing(false);
       setSelectedAlarm(null);
