@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as AlarmEngine from '../../modules/alarm-engine/src';
 import type { Alarm } from '../data/repos/alarms';
+
 export function calculateNextAlarmTime(
   time: string,
   repeatDays: number[],
@@ -10,9 +11,11 @@ export function calculateNextAlarmTime(
     throw new Error('Invalid alarm time');
   }
 
-  if (repeatDays.some(
-    day => !Number.isInteger(day) || day < 0 || day > 6
-  )) {
+  if (
+    repeatDays.some(
+      day => !Number.isInteger(day) || day < 0 || day > 6,
+    )
+  ) {
     throw new Error('Invalid repeat day');
   }
 
@@ -38,20 +41,23 @@ export function calculateNextAlarmTime(
 
   throw new Error('Unable to calculate next alarm');
 }
+
 export async function syncNativeAlarm(
   alarm: Alarm,
-): Promise<void> {
+): Promise<string | null | undefined> {
   if (Platform.OS !== 'android') {
-    return;
+    return undefined;
   }
 
   if (!AlarmEngine.isAvailable()) {
     throw new Error('Native alarm engine unavailable');
   }
-    if (!alarm.enabled) {
+
+  if (!alarm.enabled) {
     await AlarmEngine.cancelAlarm(alarm.id);
-    return;
+    return null;
   }
+
   const triggerTime = calculateNextAlarmTime(
     alarm.time,
     alarm.repeat_days,
@@ -63,6 +69,8 @@ export async function syncNativeAlarm(
     alarm.time,
     alarm.repeat_days,
   );
+
+  return new Date(triggerTime).toISOString();
 }
 
 export async function removeNativeAlarm(
