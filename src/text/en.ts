@@ -87,10 +87,6 @@ export const en = {
     brandGuideOpenSettings: "Open settings", // PRD 9.1.2
     brandGuideLater: "Later", // PRD FR-ON-10
     brandGuideDone: "Done", // PROPOSED
-    brands: {
-      xiaomi: "Xiaomi, Redmi, POCO", oppo: "Oppo", realme: "Realme", oneplus: "OnePlus", vivo: "Vivo",
-      samsung: "Samsung", huawei: "Huawei, Honor", tecno: "Tecno", infinix: "Infinix", // PRD 9.1.2 brand list
-    },
     // Example steps from PRD 9.1.2. Quality squad replaces with verified per-brand steps.
     stepAutostart: "Allow autostart",
     stepBattery: "Set battery to No restrictions",
@@ -132,48 +128,6 @@ export const en = {
       subtitle: "Some Android phones limit background activity to save battery. Choose your phone brand to see where these settings may be found.",
       disclaimer: "Settings names and availability vary by phone model and Android version. You can skip these steps and review them later.",
       continueToGarden: "Continue to garden",
-      xiaomi: {
-        brand: "Xiaomi / Redmi / POCO",
-        step1: "Open Settings and select Apps.",
-        step2: "Find your app under Manage apps.",
-        step3: "Open Battery saver and choose No restrictions, if available.",
-        step4: "Check Autostart and allow it if your device provides that option.",
-      },
-      samsung: {
-        brand: "Samsung",
-        step1: "Open Settings and select Battery.",
-        step2: "Open Background usage limits.",
-        step3: "Check Sleeping apps and Deep sleeping apps.",
-        step4: "If needed, add your app to Never sleeping apps.",
-      },
-      oneplus: {
-        brand: "OnePlus / OPPO / realme",
-        step1: "Open Settings and find Battery settings.",
-        step2: "Look for App battery management or Background activity.",
-        step3: "Allow background activity for your app, if available.",
-        step4: "Check Auto launch or Startup manager if your device provides it.",
-      },
-      vivo: {
-        brand: "Vivo / iQOO",
-        step1: "Open Settings and find Battery.",
-        step2: "Look for Background power consumption management.",
-        step3: "Allow background activity for your app, if available.",
-        step4: "Check Autostart settings if your device provides them.",
-      },
-      huawei: {
-        brand: "Huawei / HONOR",
-        step1: "Open Settings and select Apps.",
-        step2: "Find your app and open App launch settings.",
-        step3: "If available, manage automatic launch and background activity manually.",
-        step4: "Allow the background activity needed by your app.",
-      },
-      pixel: {
-        brand: "Pixel / Stock Android",
-        step1: "Open Settings and select Apps.",
-        step2: "Choose your app and open App battery usage.",
-        step3: "Review the background usage setting.",
-        step4: "Allow background usage if required by your device.",
-      },
     },
   },
 
