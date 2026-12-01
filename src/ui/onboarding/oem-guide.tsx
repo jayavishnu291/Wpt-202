@@ -22,7 +22,7 @@ const COLORS = {
   border: '#E6E4DC',
 };
 
-type BrandGuideId = keyof typeof en.brandGuide;
+const GUIDE_IDS = Object.keys(en.brandGuide) as BrandGuideId[];
 
 const GUIDE_IDS: readonly BrandGuideId[] = [
   'xiaomi',
