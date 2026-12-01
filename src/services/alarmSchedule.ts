@@ -104,7 +104,24 @@ export async function reconcileNativeAlarms(): Promise<void> {
 
     const state = AlarmEngine.getRecoveryState(alarm.id);
 
-    if (!state || state.nextTriggerAt === null) {
+    if (!state) {
+      continue;
+    }
+
+    if (state.nextTriggerAt === null) {
+      if (
+        alarm.repeat_days.length === 0 &&
+        state.missedAt !== null &&
+        alarm.next_trigger_at !== null &&
+        Date.parse(alarm.next_trigger_at) === state.missedAt
+      ) {
+        await saveAlarmRecord({
+          ...alarm,
+          enabled: false,
+          next_trigger_at: null,
+        });
+      }
+
       continue;
     }
 

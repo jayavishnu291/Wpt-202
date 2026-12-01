@@ -76,4 +76,49 @@ describe('Native alarm recovery', () => {
 
     expect(listAlarms).not.toHaveBeenCalled();
   });
+    it('disables a missed one-time alarm', async () => {
+    const missed = Date.now() - 60000;
+
+    const oneTimeAlarm = {
+      ...alarm,
+      repeat_days: [],
+      next_trigger_at: new Date(missed).toISOString(),
+    };
+
+    jest.mocked(listAlarms).mockResolvedValue([oneTimeAlarm]);
+
+    jest.mocked(AlarmEngine.getRecoveryState).mockReturnValue({
+      nextTriggerAt: null,
+      missedAt: missed,
+    });
+
+    await reconcileNativeAlarms();
+
+    expect(saveAlarm).toHaveBeenCalledWith({
+      ...oneTimeAlarm,
+      enabled: false,
+      next_trigger_at: null,
+    });
+  });
+
+  it('ignores an outdated missed alarm record', async () => {
+    const next = Date.now() + 3600000;
+
+    jest.mocked(listAlarms).mockResolvedValue([
+      {
+        ...alarm,
+        repeat_days: [],
+        next_trigger_at: new Date(next).toISOString(),
+      },
+    ]);
+
+    jest.mocked(AlarmEngine.getRecoveryState).mockReturnValue({
+      nextTriggerAt: null,
+      missedAt: Date.now() - 60000,
+    });
+
+    await reconcileNativeAlarms();
+
+    expect(saveAlarm).not.toHaveBeenCalled();
+  });
 });
