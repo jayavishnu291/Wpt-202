@@ -1,30 +1,30 @@
 # Handover note: India · Sprint 1
 
-**Written:** end of Sprint 1 (Day 26)
+**Written:** end of Sprint 1 (Day 26). **Updated:** Day 45
 **For:** Sprint 2 testing team. Nobody signs off their own work.
 
 ---
 
 ## 1. Summary
-India built the shared foundations for Sprint 1: the rules config, date/time helpers, the shared text file and helper, the device info helper, the bug tracker and results sheet, this handover template, six alarm sounds, the privacy/terms pages, the landing page, and the automatic checks (CI). Most cards are merged to `main`. Some are only partly finished: the brand guide steps are not in the text file yet, some screens still import the old root text helper, and a few files still sit in the repo root instead of their folders.
+India built the shared foundations for Sprint 1: the rules config and iPhone safe switches, date/time helpers, the shared text file and helper (every screen now uses `src/text/`), the device info helper, the bug tracker and results sheet, the handover template, six alarm sounds, the privacy and terms pages, the landing page, and the automatic checks (CI). Nine of the 13 cards are done. Four are partly done: I1, I5, I8 and I9 (section 7). One shared problem needs attention first: the Android Debug Build on `main` is red (section 6).
 
 ## 2. Cards finished
 
 | Card (Planka link) | PRD references | Status |
 |---|---|---|
-| [I1 Repo and app project](https://tasks.whitepixeltechnologies.in/cards/1893643514005161240) | see card | Partly done |
-| [I2 Business rule config](https://tasks.whitepixeltechnologies.in/cards/1893643514013549849) | see card | Done |
-| [I3 Shared text file and `t()` helper](https://tasks.whitepixeltechnologies.in/cards/1893643514013549850) | PRD 17, 9.1.1, 9.11 | Partly done (two text tests fail because some screens still have typed-in text; not every PRD 17 line re-checked) |
+| [I1 Repo and app project](https://tasks.whitepixeltechnologies.in/cards/1893643514005161240) | see card | Partly done (the Expo project ID is still in `app.json`; the README has no step-by-step Android run section and does not state the review rule) |
+| [I2 Business rule config](https://tasks.whitepixeltechnologies.in/cards/1893643514013549849) | see card | Done (iPhone switches on safe settings: SW-01 off, SW-02 off, SW-03 B, SW-04 off) |
+| [I3 Shared text file and `t()` helper](https://tasks.whitepixeltechnologies.in/cards/1893643514013549850) | PRD 17, 9.1.1, 9.11 | Done (every screen uses `src/text/`, root copies deleted, text test 14/14, typed-in text check 0 problems) |
 | [I4 Bug tracker and results sheet](https://tasks.whitepixeltechnologies.in/cards/1893643515489944883) | PRD 19, 20; BRD 23 | Done |
-| [I5 Brand guide content](https://tasks.whitepixeltechnologies.in/cards/1893643514063881501) | PRD 9.1.2 | Partly done |
+| [I5 Brand guide content](https://tasks.whitepixeltechnologies.in/cards/1893643514063881501) | PRD 9.1.2 | Partly done (all 9 brands are still "from public source"; none checked on a team phone) |
 | [I6 Date and time helpers](https://tasks.whitepixeltechnologies.in/cards/1893643514021938460) | see card | Done |
 | [I7 Handover template and India note](https://tasks.whitepixeltechnologies.in/cards/1893643514332316963) | PRD 20; BRD 22.4, 22.5 | Done |
-| [I8 Device info helper](https://tasks.whitepixeltechnologies.in/cards/1893643514072270110) | see card | Partly done |
-| [I9 FAQ content](https://tasks.whitepixeltechnologies.in/cards/1893643514105824543) | see card | Partly done |
-| [I10 Six alarm sounds](https://tasks.whitepixeltechnologies.in/cards/1893643515565442356) | PRD FR-AL-03 | Partly done |
-| [I11 Privacy and terms pages](https://tasks.whitepixeltechnologies.in/cards/1893643514147767584) | see card | Draft in `site/` (older copy still in `i11/`; shows "WPT 202" until the app name is final; web address waits on W4) |
-| [I12 Landing page](https://tasks.whitepixeltechnologies.in/cards/1893643514206487841) | see card | Partly done (file is `landingpage.html`, not `index.html`; styling needs JavaScript; images load from outside the repo; web address waits on W4) |
-| [I13 Automatic checks (CI), import rules, PR template](https://tasks.whitepixeltechnologies.in/cards/1893643514256819490) | PRD 14.4; BRD 22.3–22.5; Tech Architecture 2, 5.3, 13, 15 | Done (PR CI passed on PR #33) |
+| [I8 Device info helper](https://tasks.whitepixeltechnologies.in/cards/1893643514072270110) | see card | Partly done (no screen shows the values; not checked on any phone) |
+| [I9 FAQ content](https://tasks.whitepixeltechnologies.in/cards/1893643514105824543) | see card | Partly done (Q2 does not explain the 12-hour rule; Q3 does not answer "Is it on iPhone?"; one typo; Product Owner approval pending) |
+| [I10 Six alarm sounds](https://tasks.whitepixeltechnologies.in/cards/1893643515565442356) | PRD FR-AL-03 | Done on Android (played on a Realme C61); iPhone sound check moved to Sprint 2 |
+| [I11 Privacy and terms pages](https://tasks.whitepixeltechnologies.in/cards/1893643514147767584) | see card | Done (covers every point on the card; shows "WPT 202" until the app name is final; web address waits on W4) |
+| [I12 Landing page](https://tasks.whitepixeltechnologies.in/cards/1893643514206487841) | see card | Done (plain HTML in `site/src/index.html`, works without JavaScript, no outside images; web address waits on W4) |
+| [I13 Automatic checks (CI), import rules, PR template](https://tasks.whitepixeltechnologies.in/cards/1893643514256819490) | PRD 14.4; BRD 22.3–22.5; Tech Architecture 2, 5.3, 13, 15 | Done (PR CI runs typecheck, lint and tests) |
 
 ## 3. How to check each item
 
@@ -35,11 +35,11 @@ India built the shared foundations for Sprint 1: the rules config, date/time hel
 
 **I10 Sounds:** the six `.wav` files are in `assets/sounds/` with `LICENCES.md`. Play each one on a phone. **Tester should see:** six clear sounds, none harsh. India played all six on a Realme C61 (Android 16): clear and loud enough.
 
-**I2, I6 Rules and date/time:** run `npm test`. **Tester should see:** their tests pass.
+**I2, I3, I6 Rules, text and date/time:** run `npm test`. **Tester should see:** their tests pass.
 
 **I13 Checks:** open any pull request to `main`. **Tester should see:** the "PR CI" workflow run typecheck, lint and tests. A direct push to `main` should open a "Direct push to main" issue labelled high.
 
-**I11, I12 Pages:** files are in `site/` (`landingpage.html`, `privacy.html`, `terms.html`). Open them in a browser.
+**I11, I12 Pages:** files are in `site/src/` (`index.html`, `privacy/`, `terms/`). Open them in a browser. **Tester should see:** a plain page that works without JavaScript.
 
 **Build:** dev. **Test settings:** none.
 
@@ -58,25 +58,22 @@ No iPhone was used by India in Sprint 1.
 
 | Problem | Bug link | Severity |
 |---|---|---|
-| PR CI failed on pull requests (typecheck) for a few days because `package.json` on `main` had been cut to 16 lines. `main` now has the full `package.json`, and PR CI passed on PR #33 after the branch was re-run. Branches cut before that fix need a re-run (close and reopen the PR) to pass | not filed yet | Low |
-| I3: some screens still import the old root `t.ts` and still have typed-in text, so two text tests fail | not filed yet | Medium |
-| I5 brand guide steps are in `src/domain/brandGuide.ts`, not merged into `src/text/en.ts`. No brand was checked on a team phone. Hotel's FC-5 depends on this | not filed yet | High |
-| I8 device info files are now in `src/native/` and `src/domain/`. Not checked on 2 Android brands or an iPhone | not filed yet | Medium |
-| I1: the Android package and app name still need the final values from `config/app.ts`. `.gitignore` is missing `*.keystore` and `.env*` | not filed yet | Medium |
-| I1: backup rules plugin is not built (Hotel owns it) | not filed yet | Medium |
-| I13: PR template now says "Planka card" (done) | done | Low |
-| Old copies are still in the repo root (`en.ts`, `t.ts`, `text.test.ts`, `i9/`, `i11/`). They can confuse imports | not filed yet | Low |
+| The Android Debug Build on `main` is red. `package.json` no longer lists `expo-build-properties` and `expo-dev-client`, but `app.json` still uses `expo-build-properties`. It started with Golf's PR #51, and later pull requests, including India's, were merged on top of the red build. No test app can be built from `main` until it is fixed | not filed yet | High |
+| Pull requests were merged without a review from another team, including India's PRs #52 to #56. Issues #43 and #44 ("Direct push to main") are still open | not filed yet | High |
+| I5 brand guide: all 9 brands are "from public source"; none checked on a team phone. Hotel's FC-5 depends on it. `en.ts` has a second, different brand list from Golf's onboarding | not filed yet | Medium |
+| I8 device info: no screen shows the values, not checked on any phone, and no screen uses it | not filed yet | Medium |
+| I9 FAQ: Q3 does not answer "Is it on iPhone?", Q2 does not explain the 12-hour rule, and there is a typo ("allowed,for") | not filed yet | Low |
+| I1: the Expo project ID (personal account) is still in `app.json`; the README has no Android run steps and does not state the review rule | not filed yet | Low |
+| Landing page and privacy/terms show "WPT 202" until the app name is final, and the web address waits on W4 | not filed yet | Low |
 
 ## 7. Not finished
-- I10: the six sound names are now in `src/text/en.ts` (PR #33, merged). Checks done: all six sounds were played on a Realme C61 (Android 16) and are clear and loud enough. iPhone sound format: not confirmed. The sounds are WAV; Hotel's FC-10 result decides whether they need converting (for example to CAF). Not tested on an iPhone by India. Licences: `LICENCES.md` says all six sounds were synthesised from scratch for WPT 202, so there are no third-party links to check.
-- I3: point every screen at `src/text/t.ts`, move the typed-in text into `en.ts`, delete the root copies, and get both text tests green.
-- Merge I5 brand steps into `src/text/en.ts`, check brands on real phones, then tell Hotel.
-- Check I8 on 2 Android brands, then on an iPhone.
-- I9: move the FAQ answers into `src/text/en.ts` and delete `i9/`.
-- Fix I1 app name and Android package; ask Hotel for the backup rules plugin.
-- I11, I12: delete `i11/`, rename the landing page to `index.html`, and fix the app name once it is final.
-- I13: PR template now says "Planka card" (done). Confirm one Android build run passes.
-- Delete the old root copies and the `i5/`, `i9/`, `i11/` folders once their content is merged.
+- **Main build (shared with Golf):** put `expo-build-properties` and `expo-dev-client` back with `npx expo install`, and get Android Debug Build green on `main`. Merge nothing else until it is green.
+- **I9:** answer "Is it on iPhone?" in Q3, explain the 12-hour rule in Q2, fix the typo, and get the Product Owner's approval.
+- **I1:** remove the Expo project ID from `app.json`; add the Android run steps and the review rule to the README.
+- **I5:** check the brands on real phones (Realme and Oppo first) and keep one brand list in `en.ts`.
+- **I8:** add a screen for the values and check on 2 Android brands, then an iPhone (iPhone part moves to Sprint 2).
+- **I10:** play the six sounds on the company iPhone in Sprint 2; convert to CAF if they do not play.
+- **Reviews:** from now on every pull request gets one approval from another team before merge.
 
 ## 8. Decisions or questions for the Product Owner
 - Approve the "PROPOSED" wording in `src/text/en.ts`, including the six sound names.
