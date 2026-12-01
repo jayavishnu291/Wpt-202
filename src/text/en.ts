@@ -678,13 +678,13 @@ export const en = {
       "Please check three things. First, your phone's alarm volume is up and the alarm is on. Second, on Android open Settings → Phone setup and follow the steps for your phone brand. Third, fix any permission banner on the Alarms screen. The alarm may stay quiet if the app was force-stopped or Do Not Disturb blocks alarms. Still stuck? Write to contactus@whitepixeltechnologies.in and we'll help.",
     faq2: "Why can’t I stop or switch off my alarm without the mission?",
     faq2Answer:
-      "The alarm stops only after you finish its mission, and skipping the next alarm needs that mission too. This helps you really wake up. You are never locked in: \"Delete all data\" and uninstalling the app are never blocked.",
+      "The alarm stops only after you finish its mission. This helps you really wake up. If an alarm is due to ring in the next 12 hours, switching it off, deleting it, skipping it, moving it later or making it easier to stop needs its mission first. Changes further ahead are free, and so are moving it earlier or changing its sound, vibration or label. You are never locked in: \"Delete all data\" and uninstalling the app are never blocked.",
     faq3: "How does app blocking work? Is it on iPhone?",
     faq3Answer:
-      "On Android, the apps you choose show a calm \"resting\" screen when opened during focus or night. Phone, emergency calls, clock, Settings and the home screen always stay open. It needs the permissions the app asks for.",
+      "On Android, the apps you choose show a calm \"resting\" screen when opened during focus or night. Phone, emergency calls, clock, Settings and the home screen always stay open. It needs the permissions the app asks for. App blocking is not on iPhone yet. It is planned for a later update.",
     faq4: "What counts as using my phone at night?",
     faq4Answer:
-      "On Android, it counts when you use an app that isn't allowed,for more than 30 seconds in a row. On iPhone, it counts when you leave the app for more than 30 seconds. Calls, the alarm and its mission, the app itself, allowed apps (Android), locking your phone and passes never count.",
+      "On Android, it counts when you use an app that isn't allowed, for more than 30 seconds in a row. On iPhone, it counts when you leave the app for more than 30 seconds. Calls, the alarm and its mission, the app itself, allowed apps (Android), locking your phone and passes never count.",
     faq5: "What is a pass?",
     faq5Answer:
       "A pass lets you step away without losing your session. In focus, you get one pass of up to 3 minutes; your timer pauses. At night, you get one pass of up to 5 minutes; nothing you do in that time counts as phone use.",
