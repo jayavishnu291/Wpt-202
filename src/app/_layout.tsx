@@ -1,3 +1,4 @@
+import { configureAlarmEngine } from '../services/alarmEngine';
 import { reconcileNativeAlarms } from '../services/alarmSchedule';
 import React, { useEffect, useState } from 'react';
 import {
@@ -22,6 +23,7 @@ export default function RootLayout() {
     getDatabase()
       .then(async () => {
   try {
+    configureAlarmEngine();
     await reconcileNativeAlarms();
   } catch (err) {
     console.error('Alarm recovery sync failed:', err);
