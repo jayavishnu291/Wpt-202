@@ -9,6 +9,7 @@ import {
   formatTimeRemaining,
   getFocusStage,
   getLastUsedFocusDuration,
+  remainingFocusSeconds,
   SECONDS_PER_MINUTE,
   setLastUsedFocusDuration,
   stepCustomDuration,
@@ -61,7 +62,6 @@ describe('custom duration limits and stepper (FR-FO-01, FR-FO-13)', () => {
     expect(rules.focus.customMinMinutes).toBe(10);
     expect(rules.focus.customMaxMinutes).toBe(120);
     expect(rules.focus.customStepMinutes).toBe(5);
-    expect(rules.focus.minimumMinutes).toBe(10);
   });
 
   test('steps up by customStepMinutes', () => {
@@ -82,6 +82,36 @@ describe('custom duration limits and stepper (FR-FO-01, FR-FO-13)', () => {
   test('does not step above maximum allowed duration (120 min, FR-FO-01)', () => {
     expect(stepCustomDuration(120, 'up')).toBe(120);
     expect(stepCustomDuration(118, 'up')).toBe(120);
+  });
+});
+
+describe('resumed focus timer', () => {
+  test('subtracts elapsed wall-clock time from the planned duration', () => {
+    const startedAtMs = Date.parse('2026-12-01T09:00:00.000Z');
+    const nowMs = Date.parse('2026-12-01T09:10:00.000Z');
+
+    expect(remainingFocusSeconds(startedAtMs, 25 * SECONDS_PER_MINUTE, nowMs))
+      .toBe(15 * SECONDS_PER_MINUTE);
+  });
+
+  test('clamps to zero when the session should already have bloomed', () => {
+    const startedAtMs = Date.parse('2026-12-01T09:00:00.000Z');
+    const nowMs = Date.parse('2026-12-01T10:00:00.000Z');
+
+    expect(remainingFocusSeconds(startedAtMs, 25 * SECONDS_PER_MINUTE, nowMs))
+      .toBe(0);
+  });
+
+  test('never returns more than the planned duration', () => {
+    const startedAtMs = Date.parse('2026-12-01T09:00:00.000Z');
+    const earlierMs = Date.parse('2026-12-01T08:00:00.000Z');
+
+    expect(remainingFocusSeconds(startedAtMs, 25 * SECONDS_PER_MINUTE, earlierMs))
+      .toBe(25 * SECONDS_PER_MINUTE);
+  });
+
+  test('an invalid start timestamp keeps the full duration', () => {
+    expect(remainingFocusSeconds(Number.NaN, 1500, 1_000)).toBe(1500);
   });
 });
 

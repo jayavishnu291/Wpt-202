@@ -46,6 +46,7 @@ export type ThemeColors = {
   textSecondary: string;
   accent: string;
   accentPressed: string;
+  accentMuted: string;
   onAccent: string;
   primaryButtonBg: string;
   primaryButtonText: string;
@@ -53,6 +54,10 @@ export type ThemeColors = {
   secondaryButtonBorder: string;
   secondaryButtonText: string;
   starGold: string;
+  flowerStem: string;
+  flowerLeaf: string;
+  flowerSeed: string;
+  flowerBud: string;
   faintStarOpacity: number;
   border: string;
   danger: string;
@@ -68,7 +73,7 @@ export type ThemeColors = {
   disabledText: string;
 };
 
-function createLegacyTheme(palette: ColorTheme, isNight: boolean): ThemeColors {
+function createLegacyTheme(palette: ColorTheme): ThemeColors {
   return {
     background: palette.bg,
     surface: palette.surface,
@@ -80,14 +85,19 @@ function createLegacyTheme(palette: ColorTheme, isNight: boolean): ThemeColors {
     mutedText: palette.textSecondary,
     textSecondary: palette.textSecondary,
     accent: palette.accent,
-    accentPressed: isNight ? '#D4B545' : '#285A30',
+    accentPressed: palette.accentPressed,
+    accentMuted: palette.accentMuted,
     onAccent: palette.onAccent,
     primaryButtonBg: palette.accent,
     primaryButtonText: palette.onAccent,
     secondaryButtonBg: palette.surface,
     secondaryButtonBorder: palette.accent,
     secondaryButtonText: palette.accent,
-    starGold: '#F5D76E',
+    starGold: palette.starGold,
+    flowerStem: palette.flowerStem,
+    flowerLeaf: palette.flowerLeaf,
+    flowerSeed: palette.flowerSeed,
+    flowerBud: palette.flowerBud,
     faintStarOpacity: 0.4,
     border: palette.border,
     danger: palette.danger,
@@ -96,18 +106,16 @@ function createLegacyTheme(palette: ColorTheme, isNight: boolean): ThemeColors {
     bannerBackground: palette.warningBg,
     warningText: palette.warningText,
     warnText: palette.warningText,
-    controlOff: isNight ? '#6B7390' : '#7F8491',
-    overlay: isNight
-      ? 'rgba(0, 0, 0, 0.6)'
-      : 'rgba(30, 36, 48, 0.45)',
+    controlOff: palette.controlOff,
+    overlay: palette.overlay,
     disabledBackground: palette.disabledBg,
     disabledBg: palette.disabledBg,
     disabledText: palette.disabledText,
   };
 }
 
-export const dayColors: ThemeColors = createLegacyTheme(colors.day, false);
-export const nightColors: ThemeColors = createLegacyTheme(colors.night, true);
+export const dayColors: ThemeColors = createLegacyTheme(colors.day);
+export const nightColors: ThemeColors = createLegacyTheme(colors.night);
 
 export const themeColors: Record<ThemeMode, ThemeColors> = {
   day: dayColors,

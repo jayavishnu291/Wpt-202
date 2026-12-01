@@ -10,6 +10,7 @@
  *
  * Same width + same height + same options = exactly the same output.
  */
+import { rules } from '../../config/rules';
 import { createSeededRandom, generateFlower } from './flowers';
 import type { FlowerSpec, SizeClass } from './flowerTypes';
 
@@ -20,8 +21,15 @@ export const FC6_FLOWER_COUNT = 150;
 export const FC6_STAR_COUNT = 31;
 export const FC6_FLOWER_SEED_START = 1000; // flower seeds: 1000 .. 1149
 export const FC6_STAR_LAYOUT_SEED = 202;
-/** Session lengths cycle: flower 0 = 10 min, 1 = 25, 2 = 45, 3 = 60, 4 = 10 ... */
-export const FC6_DURATIONS: readonly number[] = [10, 25, 45, 60];
+/**
+ * FC-6 demo cycle: minimum custom duration followed by the three focus presets.
+ * Values are derived from config/rules.ts so the test scene cannot drift.
+ * This deliberately keeps the existing order: 10, 25, 45, 60, repeat.
+ */
+export const FC6_DURATIONS: readonly number[] = [
+  rules.focus.customMinMinutes,
+  ...rules.focus.presetsMinutes,
+];
 
 // ---------------------------------------------------------------------------
 // Layout tuning numbers (change here only, nowhere else)
@@ -52,7 +60,7 @@ const STAR_INNER_RATIO = 0.4;
 /** Number of trial positions per star; the one furthest from other stars wins. */
 const STAR_CANDIDATES = 12;
 /** Used only if a duration list entry is missing (should never happen). */
-const FALLBACK_DURATION_MINUTES = 25;
+const FALLBACK_DURATION_MINUTES = rules.focus.presetsMinutes[0];
 
 // ---------------------------------------------------------------------------
 // Types

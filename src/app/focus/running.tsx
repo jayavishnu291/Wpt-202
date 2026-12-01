@@ -6,13 +6,14 @@
  * PRD 8.3, 8.4, and W2 design pack section S-12.
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AppState,
   BackHandler,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,9 +23,20 @@ import {
   DEV_SPEED_MULTIPLIER,
   formatTimeRemaining,
   getFocusStage,
+  remainingFocusSeconds,
   SECONDS_PER_MINUTE,
 } from '../../domain/focus';
+import {
+  finishFocusSession,
+  toLocalISOString,
+  type FocusSessionResult,
+} from '../../services/data';
 import { t } from '../../text/t';
+import {
+  AppText,
+  PrimaryButton,
+  SecondaryButton,
+} from '../../ui/components';
 import { FocusFlowerCanvas } from '../../ui/focus/FocusFlowerCanvas';
 import { useTheme, type ThemeColors } from '../../ui/theme';
 
@@ -35,14 +47,27 @@ export default function FocusRunningScreen() {
   const params = useLocalSearchParams<{
     duration?: string;
     seed?: string;
+    sessionId?: string;
+    startAt?: string;
+    remaining?: string;
   }>();
 
   const durationMinutes =
     Number(params.duration) || rules.focus.presetsMinutes[0];
   const seedNumber = Number(params.seed) || 42;
+  const sessionId = typeof params.sessionId === 'string' ? params.sessionId : '';
   const totalSeconds = durationMinutes * SECONDS_PER_MINUTE;
+  const parsedStartMs = useMemo(() => {
+    const parsed = Date.parse(String(params.startAt ?? ''));
+    return Number.isFinite(parsed) ? parsed : null;
+  }, [params.startAt]);
 
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(totalSeconds);
+  const initialRemaining = Number(params.remaining);
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(() =>
+    Number.isFinite(initialRemaining) && initialRemaining >= 0
+      ? Math.min(initialRemaining, totalSeconds)
+      : totalSeconds,
+  );
   const [passUsed, setPassUsed] = useState<boolean>(false);
   const [showGiveUpDialog, setShowGiveUpDialog] = useState<boolean>(false);
   const [isFastForward, setIsFastForward] = useState<boolean>(false);
@@ -92,23 +117,68 @@ export default function FocusRunningScreen() {
     };
   }, []);
 
-  // Handle completion when remainingSeconds hits 0
-  const hasFinishedRef = useRef(false);
+  // Recalculate from the persisted start time after backgrounding or relaunch.
   useEffect(() => {
-    if (remainingSeconds <= 0 && !hasFinishedRef.current) {
-      hasFinishedRef.current = true;
-      if (timerRef.current) clearInterval(timerRef.current);
+    const refreshFromStart = () => {
+      setRemainingSeconds(
+        parsedStartMs === null
+          ? totalSeconds
+          : remainingFocusSeconds(parsedStartMs, totalSeconds, Date.now()),
+      );
+    };
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        refreshFromStart();
+      }
+    });
 
-      router.replace({
-        pathname: '/focus/result',
-        params: {
-          result: 'bloom',
-          seed: String(seedNumber),
-          duration: String(durationMinutes),
-        },
-      });
+    return () => subscription.remove();
+  }, [parsedStartMs, totalSeconds]);
+
+  // Persist exactly one outcome, then open S-13.
+  const hasFinishedRef = useRef(false);
+  const finalizeSession = useCallback(
+    async (result: FocusSessionResult) => {
+      if (hasFinishedRef.current) {
+        return;
+      }
+      hasFinishedRef.current = true;
+
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+
+      try {
+        if (sessionId) {
+          await finishFocusSession({
+            id: sessionId,
+            endAt: toLocalISOString(),
+            result,
+            passUsed,
+          });
+        }
+      } catch {
+        // Navigation must continue even if the final write fails.
+      } finally {
+        router.replace({
+          pathname: '/focus/result',
+          params: {
+            result,
+            seed: String(seedNumber),
+            duration: String(durationMinutes),
+          },
+        });
+      }
+    },
+    [durationMinutes, passUsed, seedNumber, sessionId],
+  );
+
+  // Handle completion when remainingSeconds hits 0
+  useEffect(() => {
+    if (remainingSeconds <= 0) {
+      void finalizeSession('bloom');
     }
-  }, [remainingSeconds, seedNumber, durationMinutes]);
+  }, [finalizeSession, remainingSeconds]);
 
   const progress =
     totalSeconds > 0
@@ -128,46 +198,43 @@ export default function FocusRunningScreen() {
   };
 
   const handleGiveUpConfirm = () => {
-    if (timerRef.current) clearInterval(timerRef.current);
     setShowGiveUpDialog(false);
 
     // FR-FO-10: Confirm -> S-13 (bud)
-    router.replace({
-      pathname: '/focus/result',
-      params: {
-        result: 'bud',
-        seed: String(seedNumber),
-        duration: String(durationMinutes),
-      },
-    });
+    void finalizeSession('bud');
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* text-ok: dev condition */}
-      {typeof __DEV__ !== 'undefined' && __DEV__ && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('focus.devSpeedUp')}
-          onPress={handleToggleFastForward}
-          style={[
-            styles.devChip,
-            isFastForward && styles.devChipActive,
-          ]}
-        >
-          <Text
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* text-ok: dev condition */}
+        {typeof __DEV__ !== 'undefined' && __DEV__ && (
+          <Pressable
+            accessibilityRole="togglebutton"
+            accessibilityLabel={t('focus.devSpeedUp')}
+            accessibilityHint={t('focus.devSpeedHint')}
+            accessibilityState={{ checked: isFastForward }}
+            onPress={handleToggleFastForward}
             style={[
-              styles.devChipText,
-              isFastForward && styles.devChipTextActive,
+              styles.devChip,
+              isFastForward && styles.devChipActive,
             ]}
           >
-            {isFastForward ? t('focus.devSpeedUpActive') : t('focus.devSpeedUp')}
-          </Text>
-        </Pressable>
-      )}
-
-      <View style={styles.content}>
-        <View style={styles.topSpacer} />
+            <AppText
+              variant="caption"
+              style={[
+                styles.devChipText,
+                isFastForward && styles.devChipTextActive,
+              ]}
+            >
+              {isFastForward ? t('focus.devSpeedUpActive') : t('focus.devSpeedUp')}
+            </AppText>
+          </Pressable>
+        )}
 
         {/* Circular progress ring and growing flower art */}
         <View style={styles.canvasContainer}>
@@ -183,17 +250,20 @@ export default function FocusRunningScreen() {
         </View>
 
         {/* Timer display */}
-        <Text
-          accessibilityRole="text"
+        <AppText
+          variant="timer"
+          accessibilityRole="timer"
           accessibilityLabel={t('focus.timeLeft', {
             time: formatTimeRemaining(remainingSeconds),
           })}
           style={styles.timerText}
         >
           {formatTimeRemaining(remainingSeconds)}
-        </Text>
+        </AppText>
 
-        <Text style={styles.subtitleText}>{t('focus.growing')}</Text>
+        <AppText variant="small" tone="muted" style={styles.subtitleText}>
+          {t('focus.growing')}
+        </AppText>
 
         <View style={styles.grow} />
 
@@ -201,37 +271,45 @@ export default function FocusRunningScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('focus.takePass')}
+          accessibilityHint={t('focus.takePassHint')}
+          accessibilityState={{ disabled: passUsed }}
           disabled={passUsed}
           onPress={handleTakePass}
+          testID="focus-take-pass"
           style={[
             styles.passButton,
             passUsed && styles.passButtonDisabled,
           ]}
         >
-          <Text
+          <AppText
+            variant="button"
             style={[
               styles.passButtonText,
               passUsed && styles.passButtonTextDisabled,
             ]}
           >
             {t('focus.takePass')}
-          </Text>
+          </AppText>
         </Pressable>
 
         {passUsed && (
-          <Text style={styles.passUsedText}>{t('focus.passUsed')}</Text>
+          <AppText variant="small" tone="muted" style={styles.passUsedText}>
+            {t('focus.passUsed')}
+          </AppText>
         )}
 
         {/* Give up button */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('focus.giveUp')}
+          accessibilityHint={t('focus.giveUpHint')}
           onPress={() => setShowGiveUpDialog(true)}
           style={styles.giveUpButton}
+          testID="focus-give-up"
         >
-          <Text style={styles.giveUpButtonText}>{t('focus.giveUp')}</Text>
+          <AppText variant="button" tone="accent">{t('focus.giveUp')}</AppText>
         </Pressable>
-      </View>
+      </ScrollView>
 
       {/* Give up confirmation modal */}
       <Modal
@@ -243,36 +321,39 @@ export default function FocusRunningScreen() {
         <View style={styles.scrim}>
           <View
             style={styles.dialog}
+            accessible={true}
             accessibilityRole="alert"
+            accessibilityLabel={t('focus.giveUpConfirm')}
+            accessibilityViewIsModal={true}
             aria-modal={true}
+            importantForAccessibility="yes"
           >
-            <Text style={styles.dialogMessage}>
-              {t('focus.giveUpConfirm')}
-            </Text>
+            <ScrollView
+              contentContainerStyle={styles.dialogContent}
+              showsVerticalScrollIndicator={false}
+            >
+              <AppText variant="body" style={styles.dialogMessage}>
+                {t('focus.giveUpConfirm')}
+              </AppText>
 
-            <View style={styles.dialogActions}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('focus.giveUpNo')}
-                onPress={() => setShowGiveUpDialog(false)}
-                style={styles.dialogButton}
-              >
-                <Text style={styles.dialogActionKeep}>
-                  {t('focus.giveUpNo')}
-                </Text>
-              </Pressable>
+              <View style={styles.dialogActions}>
+                <SecondaryButton
+                  label={t('focus.giveUpNo')}
+                  accessibilityLabel={t('focus.giveUpNo')}
+                  onPress={() => setShowGiveUpDialog(false)}
+                  style={styles.dialogButton}
+                  testID="focus-give-up-no"
+                />
 
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('focus.endNow')}
-                onPress={handleGiveUpConfirm}
-                style={styles.dialogButton}
-              >
-                <Text style={styles.dialogActionEnd}>
-                  {t('focus.endNow')}
-                </Text>
-              </Pressable>
-            </View>
+                <PrimaryButton
+                  label={t('focus.endNow')}
+                  accessibilityLabel={t('focus.endNow')}
+                  onPress={handleGiveUpConfirm}
+                  style={styles.dialogButton}
+                  testID="focus-give-up-confirm"
+                />
+              </View>
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -286,72 +367,67 @@ function createStyles(theme: ThemeColors) {
       flex: 1,
       backgroundColor: theme.background,
     },
+    scrollView: {
+      flex: 1,
+    },
     devChip: {
-      position: 'absolute',
-      top: 48,
-      right: 16,
-      zIndex: 10,
+      alignSelf: 'flex-end',
+      minHeight: 48,
+      minWidth: 48,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
       borderWidth: 1,
       borderStyle: 'dashed',
       borderColor: theme.textSecondary,
       borderRadius: 8,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      backgroundColor: 'transparent',
+      backgroundColor: theme.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 16,
     },
     devChipActive: {
       backgroundColor: theme.accent,
       borderColor: theme.accent,
     },
     devChipText: {
-      fontSize: 12,
-      fontWeight: '700',
       color: theme.textSecondary,
     },
     devChipTextActive: {
       color: theme.onAccent,
     },
     content: {
-      flex: 1,
+      flexGrow: 1,
       paddingHorizontal: 20,
       paddingBottom: 24,
       alignItems: 'center',
     },
-    topSpacer: {
-      height: 48,
-    },
     canvasContainer: {
       width: 240,
       height: 240,
+      maxWidth: '100%',
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: 20,
     },
     timerText: {
-      fontSize: 48,
-      lineHeight: 56,
-      fontWeight: '700',
-      color: theme.text,
-      fontVariant: ['tabular-nums'],
-      marginBottom: 4,
+      marginBottom: 8,
+      textAlign: 'center',
     },
     subtitleText: {
-      fontSize: 13,
-      lineHeight: 18,
-      fontWeight: '400',
-      color: theme.textSecondary,
+      textAlign: 'center',
+      marginBottom: 8,
     },
     grow: {
-      flex: 1,
-      minHeight: 32,
+      flexGrow: 1,
+      minHeight: 24,
     },
     passButton: {
       width: '100%',
-      height: 52,
+      minHeight: 52,
       borderRadius: 14,
       borderWidth: 1.5,
       borderColor: theme.accent,
-      backgroundColor: 'transparent',
+      backgroundColor: theme.surface,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -360,70 +436,54 @@ function createStyles(theme: ThemeColors) {
       borderColor: theme.border,
     },
     passButtonText: {
-      fontSize: 16,
-      fontWeight: '700',
       color: theme.accent,
     },
     passButtonTextDisabled: {
       color: theme.disabledText,
     },
     passUsedText: {
-      fontSize: 13,
-      lineHeight: 18,
-      color: theme.textSecondary,
-      marginTop: 6,
+      marginTop: 8,
+      textAlign: 'center',
     },
     giveUpButton: {
-      height: 48,
+      minHeight: 48,
+      minWidth: 48,
       alignItems: 'center',
       justifyContent: 'center',
-      marginTop: 4,
-    },
-    giveUpButtonText: {
-      fontSize: 16,
-      fontWeight: '600',
-      color: theme.accent,
+      marginTop: 12,
     },
     scrim: {
       flex: 1,
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      backgroundColor: theme.overlay,
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: 28,
     },
     dialog: {
       width: '100%',
+      maxHeight: '90%',
       backgroundColor: theme.surface,
       borderRadius: 16,
       padding: 20,
     },
+    dialogContent: {
+      flexGrow: 1,
+    },
     dialogMessage: {
-      fontSize: 16,
-      lineHeight: 24,
-      fontWeight: '600',
-      color: theme.text,
       marginBottom: 16,
     },
     dialogActions: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       justifyContent: 'flex-end',
       gap: 8,
     },
     dialogButton: {
       minHeight: 48,
+      minWidth: 96,
       paddingHorizontal: 12,
       justifyContent: 'center',
       alignItems: 'center',
-    },
-    dialogActionKeep: {
-      fontSize: 15,
-      fontWeight: '700',
-      color: theme.accent,
-    },
-    dialogActionEnd: {
-      fontSize: 15,
-      fontWeight: '700',
-      color: theme.accent,
     },
   });
 }

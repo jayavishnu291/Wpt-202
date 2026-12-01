@@ -8,9 +8,17 @@
  *    The Product Owner must approve those. Never change PRD wording without asking the PO.
  *  - {appName}, {count}, {time} ... are filled in by the screen: t("key", { count: 3 }).
  *    The app name is never typed here; screens pass it from config/app.ts.
+ *  - Rules-derived numbers (grace/pass durations) come from config/rules.ts so copy
+ *    cannot drift away from the central business rules.
  *  - Tone (PRD 8.5): kind, short, never shaming; no medical words; at most one "!" per screen.
  *  - Plurals: if a key has a sibling ending in "One" (e.g. streak / streakOne), t() uses it when count is 1.
  */
+import { rules } from "../../config/rules";
+
+const focusGraceSeconds = rules.focus.graceSeconds;
+const focusPassMinutes = rules.focus.passMinutes;
+const nightPassMinutes = rules.night.passMinutes;
+
 export const en = {
   common: {
     back: "Back", // PROPOSED
@@ -318,9 +326,12 @@ export const en = {
     passUsed: "Pass used", // W2 design pack S-12
     devSpeedUp: "x60 (dev)", // W2 design pack S-12
     devSpeedUpActive: "x60 (ON)",
+    devSpeedHint: "Developer only. Speeds up the timer for testing.", // PROPOSED
     stageSeed: "Seed", stageSprout: "Sprout", stageBud: "Bud", stageBloom: "Bloom", // PRD FR-FO-05 stage names
     takePass: "Take a pass", // PRD FR-FO-04
+    takePassHint: "Marks your one pass for this focus session.", // PROPOSED
     giveUp: "Give up",
+    giveUpHint: "Ends the session and keeps the flower as a bud.", // PROPOSED
     giveUpConfirm: "End now? Your flower will stay a bud.", // PRD FR-FO-10
     giveUpYes: "End session", // PROPOSED
     giveUpNo: "Keep going", // PROPOSED
@@ -339,7 +350,7 @@ export const en = {
     passTimeLeft: "{time} left", // PROPOSED
     // S-16 Focus question
     questionTitle: "Quick question", // PROPOSED
-    questionBody: "{appName} was closed while you were away. Did you use other apps during your session?", // PRD 17 S16
+    questionBody: "The app was closed while you were away. Did you use other apps during your session?", // PRD 17 S16
     questionNo: "No",
     questionYes: "Yes",
     questionNote: "Your answer can't be changed.", // PROPOSED (PRD FR-FO-19: cannot be changed)
@@ -510,10 +521,13 @@ export const en = {
     hourDown: "Decrease hour", // PROPOSED
     minuteUp: "Increase minute", // PROPOSED
     minuteDown: "Decrease minute", // PROPOSED
+    increaseSymbol: "+", // Visible step symbol, localized through t()
+    decreaseSymbol: "−", // Visible step symbol, localized through t()
   },
 
   // ---- Component gallery (G3, developer-only screen) -----------------------
   devGallery: {
+    navLabel: "G3 · Component gallery", // PROPOSED
     screenTitle: "Component gallery", // PROPOSED
     devOnly: "Developer tool. Users never see this screen.", // PROPOSED
     nightSwitch: "Night theme", // PROPOSED
@@ -646,7 +660,8 @@ export const en = {
 
   // ---- Notifications (PRD 9.11) --------------------------------------------
   notifications: {
-    n01: "Your flower is still growing. Come back within 10 seconds.",
+    // PRD 17 literal before rules substitution: "Your flower is still growing. Come back within 10 seconds."
+    n01: `Your flower is still growing. Come back within ${focusGraceSeconds} seconds.`,
     n02: "Focus complete. A new flower bloomed.",
     n03: "Time to start your night.",
     n04: "Your night is still running. Come back to keep your star.",
@@ -741,7 +756,7 @@ export const en = {
       "On Android, it counts when you use an app that isn't allowed,for more than 30 seconds in a row. On iPhone, it counts when you leave the app for more than 30 seconds. Calls, the alarm and its mission, the app itself, allowed apps (Android), locking your phone and passes never count.",
     faq5: "What is a pass?",
     faq5Answer:
-      "A pass lets you step away without losing your session. In focus, you get one pass of up to 3 minutes; your timer pauses. At night, you get one pass of up to 5 minutes; nothing you do in that time counts as phone use.",
+      `A pass lets you step away without losing your session. In focus, you get one pass of up to ${focusPassMinutes} minutes; your timer pauses. At night, you get one pass of up to ${nightPassMinutes} minutes; nothing you do in that time counts as phone use.`,
     faq6: "What are rest nights?",
     faq6Answer:
       "Rest nights are a gentle safety net. If a night ends with a faint star, or a day has no night, the app uses a rest night, so your streak stays the same. You get two rest nights in any seven sleep days. They start once your streak is at least 1.",

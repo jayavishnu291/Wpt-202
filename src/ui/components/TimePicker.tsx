@@ -81,7 +81,7 @@ function TimeField({ value, max, label, upLabel, downLabel, onChange, testID }: 
 
   return (
     <View style={{ alignItems: "center", gap: spacing.sm }}>
-      <SecondaryButton label="+" accessibilityLabel={upLabel} onPress={() => step(1)} testID={testID && `${testID}-up`} />
+      <SecondaryButton label={t("timePicker.increaseSymbol")} accessibilityLabel={upLabel} onPress={() => step(1)} testID={testID && `${testID}-up`} />
 
       <TextInput
         value={draft ?? pad2(value)}
@@ -113,7 +113,7 @@ function TimeField({ value, max, label, upLabel, downLabel, onChange, testID }: 
         ]}
       />
 
-      <SecondaryButton label="−" accessibilityLabel={downLabel} onPress={() => step(-1)} testID={testID && `${testID}-down`} />
+      <SecondaryButton label={t("timePicker.decreaseSymbol")} accessibilityLabel={downLabel} onPress={() => step(-1)} testID={testID && `${testID}-down`} />
     </View>
   );
 }

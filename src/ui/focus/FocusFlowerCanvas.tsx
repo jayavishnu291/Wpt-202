@@ -16,10 +16,6 @@ import type { FocusStage } from '../../domain/focus';
 import { colors } from '../theme/colors';
 import { FocusFlowerCanvasWeb } from './FocusFlowerCanvas.web';
 
-const STEM_COLOR = '#4E8A4F';
-const LEAF_COLOR = '#6BA35C';
-const SEED_COLOR = '#8A6A4F';
-const BUD_BASE_COLOR = '#7FB26E';
 const TWO_PI = Math.PI * 2;
 
 const SHAPE_WIDTH: Record<PetalShape, number> = {
@@ -198,7 +194,7 @@ function FocusFlowerCanvasNative({
       b.addOval(
         Skia.XYWHRect(cx - 15 * scale, cy - 10 * scale, 30 * scale, 20 * scale)
       );
-      return { type: 'seed', path: b.detach(), color: SEED_COLOR };
+      return { type: 'seed', path: b.detach(), color: theme.flowerSeed };
     }
 
     if (stage === 'sprout') {
@@ -260,7 +256,7 @@ function FocusFlowerCanvasNative({
         leaves: leaves.detach(),
         bud: bud.detach(),
         stemWidth: 3.5 * scale,
-        color: BUD_BASE_COLOR,
+        color: theme.flowerBud,
       };
     }
 
@@ -323,7 +319,7 @@ function FocusFlowerCanvasNative({
       secondaryColor: flower.petalColorSecondary ?? flower.petalColor,
       centerColor: flower.centerColor,
     };
-  }, [stage, size, cx, cy, flower]);
+  }, [stage, size, cx, cy, flower, theme]);
 
   return (
     <View style={{ width: size, height: size }}>
@@ -359,12 +355,12 @@ function FocusFlowerCanvasNative({
           <>
             <Path
               path={stageData.stem}
-              color={STEM_COLOR}
+              color={theme.flowerStem}
               style="stroke"
               strokeWidth={stageData.stemWidth}
               strokeCap="round"
             />
-            <Path path={stageData.leaves} color={LEAF_COLOR} style="fill" />
+            <Path path={stageData.leaves} color={theme.flowerLeaf} style="fill" />
           </>
         )}
 
@@ -373,12 +369,12 @@ function FocusFlowerCanvasNative({
           <>
             <Path
               path={stageData.stem}
-              color={STEM_COLOR}
+              color={theme.flowerStem}
               style="stroke"
               strokeWidth={stageData.stemWidth}
               strokeCap="round"
             />
-            <Path path={stageData.leaves} color={LEAF_COLOR} style="fill" />
+            <Path path={stageData.leaves} color={theme.flowerLeaf} style="fill" />
             <Path path={stageData.bud} color={stageData.color} style="fill" />
           </>
         )}
@@ -388,12 +384,12 @@ function FocusFlowerCanvasNative({
           <>
             <Path
               path={stageData.stem}
-              color={STEM_COLOR}
+              color={theme.flowerStem}
               style="stroke"
               strokeWidth={stageData.stemWidth}
               strokeCap="round"
             />
-            <Path path={stageData.leaves} color={LEAF_COLOR} style="fill" />
+            <Path path={stageData.leaves} color={theme.flowerLeaf} style="fill" />
             <Path
               path={stageData.outerPetals}
               color={stageData.petalColor}

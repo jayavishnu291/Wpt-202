@@ -7,16 +7,18 @@
 
 export const rules = {
   focus: {
-    // Tech Architecture 11.1 / FR-FO: grace and pass durations
+    // Tech Architecture 11.1 / FR-FO: declared grace and pass durations.
+    // Sprint 1 uses a one-time pass placeholder; no countdown or grace-period
+    // behaviour is inferred here without the original PRD/acceptance criteria.
     graceSeconds: 10,
     passMinutes: 3,
 
-    // FR-FO-01: focus duration presets and custom limits (minutes)
+    // FR-FO-01: focus duration presets and custom limits (minutes).
+    // customMinMinutes is the single minimum used by domain code and the UI.
     presetsMinutes: [25, 45, 60],
     customMinMinutes: 10,
     customMaxMinutes: 120,
     customStepMinutes: 5,
-    minimumMinutes: 10,
 
     // Tech Architecture 11.1: flower-size thresholds (minutes)
     flowerSizeBandsMinutes: [25, 60],

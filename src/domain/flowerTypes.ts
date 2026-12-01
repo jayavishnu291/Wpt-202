@@ -7,6 +7,7 @@
  * This file only has TYPES and CONSTANTS (no drawing, no random logic).
  * It does not import React, React Native or Skia, so it is safe to use anywhere.
  */
+import { rules } from '../../config/rules';
 
 // ---------------------------------------------------------------------------
 // Fixed rules from the PRD (FR-GA-03)
@@ -61,14 +62,21 @@ export const CENTER_COLORS = [
 export const SIZE_CLASSES = ['small', 'medium', 'large'] as const;
 
 /**
- * Session length in minutes decides the size:
- * under 25 = small, 25 to 59 = medium, 60 or more = large.
+ * Session length in minutes decides the size.
+ * Values come from the single business-rule source in config/rules.ts.
  */
-export const MEDIUM_MIN_MINUTES = 25;
-export const LARGE_MIN_MINUTES = 60;
+const [mediumThreshold, largeThreshold] = rules.focus.flowerSizeBandsMinutes;
+export const MEDIUM_MIN_MINUTES = mediumThreshold;
+export const LARGE_MIN_MINUTES = largeThreshold;
 
-/** Only large (60 minute) flowers can be rare: 1-in-5 chance (FR-GA-04). */
-export const RARE_ONE_IN = 5;
+/**
+ * Rare-flower probability comes from config/rules.ts. The full fraction is
+ * exported so callers consume both numerator and denominator.
+ */
+export const RARE_FLOWER_CHANCE = rules.focus.rareFlowerChance;
+
+/** Backward-compatible denominator alias for existing imports. */
+export const RARE_ONE_IN = RARE_FLOWER_CHANCE.denominator;
 
 // ---------------------------------------------------------------------------
 // Types (derived from the lists above, so they can never go out of sync)

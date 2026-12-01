@@ -16,10 +16,6 @@ import type { PetalShape } from '../../domain/flowerTypes';
 import type { FocusStage } from '../../domain/focus';
 import { colors } from '../theme/colors';
 
-const STEM_COLOR = '#4E8A4F';
-const LEAF_COLOR = '#6BA35C';
-const SEED_COLOR = '#8A6A4F';
-const BUD_BASE_COLOR = '#7FB26E';
 const TWO_PI = Math.PI * 2;
 
 const SHAPE_WIDTH: Record<PetalShape, number> = {
@@ -326,7 +322,7 @@ export function FocusFlowerCanvasWeb({
             cy={cy}
             rx={15 * scale}
             ry={10 * scale}
-            fill={SEED_COLOR}
+            fill={theme.flowerSeed}
           />
         )}
 
@@ -338,11 +334,11 @@ export function FocusFlowerCanvasWeb({
               y1={cy + 35 * scale}
               x2={cx}
               y2={cy - 25 * scale}
-              stroke={STEM_COLOR}
+              stroke={theme.flowerStem}
               strokeWidth={3.5 * scale}
               strokeLinecap="round"
             />
-            <path d={sproutLeavesPath} fill={LEAF_COLOR} />
+            <path d={sproutLeavesPath} fill={theme.flowerLeaf} />
           </g>
         )}
 
@@ -354,12 +350,12 @@ export function FocusFlowerCanvasWeb({
               y1={budData.bottomY}
               x2={cx}
               y2={budData.budTop + budData.budH}
-              stroke={STEM_COLOR}
+              stroke={theme.flowerStem}
               strokeWidth={3.5 * scale}
               strokeLinecap="round"
             />
-            <path d={budData.leavesPath} fill={LEAF_COLOR} />
-            <path d={budData.budPath} fill={BUD_BASE_COLOR} />
+            <path d={budData.leavesPath} fill={theme.flowerLeaf} />
+            <path d={budData.budPath} fill={theme.flowerBud} />
           </g>
         )}
 
@@ -371,11 +367,11 @@ export function FocusFlowerCanvasWeb({
               y1={bloomData.headY}
               x2={cx}
               y2={bloomData.footY}
-              stroke={STEM_COLOR}
+              stroke={theme.flowerStem}
               strokeWidth={3.5 * scale}
               strokeLinecap="round"
             />
-            <path d={bloomData.leavesPath} fill={LEAF_COLOR} />
+            <path d={bloomData.leavesPath} fill={theme.flowerLeaf} />
             <path d={bloomData.outerPetalsPath} fill={flower.petalColor} />
             {bloomData.innerPetalsPath !== null && (
               <path

@@ -56,6 +56,24 @@ export function getFocusStage(
 }
 
 /**
+ * Remaining focus seconds for a session started at `startedAtMs`.
+ * Uses absolute time so a resumed session (or a timer paused by the OS)
+ * cannot grant extra focus time. Results are clamped to [0, totalSeconds].
+ */
+export function remainingFocusSeconds(
+  startedAtMs: number,
+  totalSeconds: number,
+  nowMs: number,
+): number {
+  if (!Number.isFinite(startedAtMs) || !Number.isFinite(totalSeconds)) {
+    return Math.max(0, totalSeconds);
+  }
+
+  const elapsedSeconds = Math.max(0, (nowMs - startedAtMs) / 1000);
+  return Math.min(totalSeconds, Math.max(0, totalSeconds - elapsedSeconds));
+}
+
+/**
  * Formats remaining seconds as "mm:ss".
  * Negative numbers are clamped to 00:00.
  */

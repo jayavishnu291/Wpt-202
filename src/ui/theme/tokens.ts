@@ -19,8 +19,18 @@ export const colors = {
     warningBg: '#FFF4D6',
     warningText: '#6B4E00',
     disabledBg: '#E7E4DC',
-    disabledText: '#6B7280',
+    disabledText: '#4B5563',
     accentMuted: 'rgba(58, 125, 68, 0.12)',
+    accentPressed: '#285A30',
+    starGold: '#F5D76E',
+    controlOff: '#7F8491',
+    overlay: 'rgba(30, 36, 48, 0.45)',
+    // Focus flower illustration tokens. Kept identical in Day and Night so the
+    // existing flower appearance is preserved in both themes.
+    flowerStem: '#4E8A4F',
+    flowerLeaf: '#6BA35C',
+    flowerSeed: '#8A6A4F',
+    flowerBud: '#7FB26E',
   },
   night: {
     bg: '#0B1020',
@@ -34,8 +44,18 @@ export const colors = {
     warningBg: '#33290A',
     warningText: '#F5D76E',
     disabledBg: '#232A40',
-    disabledText: '#8A92A6',
+    disabledText: '#98A0B3',
     accentMuted: 'rgba(245, 215, 110, 0.12)',
+    accentPressed: '#D4B545',
+    starGold: '#F5D76E',
+    controlOff: '#6B7390',
+    overlay: 'rgba(0, 0, 0, 0.6)',
+    // Focus flower illustration tokens. Same values as Day: the Night theme
+    // keeps the established flower appearance while surrounding UI adapts.
+    flowerStem: '#4E8A4F',
+    flowerLeaf: '#6BA35C',
+    flowerSeed: '#8A6A4F',
+    flowerBud: '#7FB26E',
   },
 } as const;
 

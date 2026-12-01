@@ -7,12 +7,18 @@
  */
 
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { rules } from '../../../config/rules';
+import { completeFocusSession } from '../../services/homeService';
 import { t } from '../../text/t';
+import {
+  AppText,
+  PrimaryButton,
+  SecondaryButton,
+} from '../../ui/components';
 import { FocusFlowerCanvas } from '../../ui/focus/FocusFlowerCanvas';
 import { useTheme, type ThemeColors } from '../../ui/theme';
 
@@ -44,6 +50,15 @@ export default function FocusResultScreen() {
     }
   }, [isBloom]);
 
+  // Keep the Home garden in sync with a completed session.
+  const homeUpdatedRef = useRef(false);
+  useEffect(() => {
+    if (isBloom && !homeUpdatedRef.current) {
+      homeUpdatedRef.current = true;
+      completeFocusSession(durationMinutes);
+    }
+  }, [durationMinutes, isBloom]);
+
   const handleBackToGarden = () => {
     router.replace('/(tabs)');
   };
@@ -54,7 +69,11 @@ export default function FocusResultScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.content}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.topSpacer} />
 
         {/* Soft badge containing Skia flower or bud */}
@@ -71,55 +90,38 @@ export default function FocusResultScreen() {
         </View>
 
         {/* Heading copy */}
-        <Text
+        <AppText
+          variant="heading"
           accessibilityRole="header"
           style={styles.heading}
         >
           {isBloom ? t('focus.resultBloom') : t('focus.resultBud')}
-        </Text>
+        </AppText>
 
         <View style={styles.grow} />
 
         {/* Primary button: Back to garden */}
-        <Pressable
-          accessibilityRole="button"
+        <PrimaryButton
+          label={t('focus.resultGarden')}
           accessibilityLabel={t('focus.resultGarden')}
           onPress={handleBackToGarden}
-          style={({ pressed }) => [
-            styles.primaryButton,
-            pressed && styles.buttonPressed,
-          ]}
-        >
-          <Text style={styles.primaryButtonText}>
-            {t('focus.resultGarden')}
-          </Text>
-        </Pressable>
+          style={styles.primaryButton}
+          testID="focus-result-garden"
+        />
 
         {/* Bud outcome only: Start another text button */}
         {!isBloom && (
-          <Pressable
-            accessibilityRole="button"
+          <SecondaryButton
+            label={t('focus.resultAgain')}
             accessibilityLabel={t('focus.resultAgain')}
             onPress={handleStartAnother}
             style={styles.secondaryButton}
-          >
-            <Text style={styles.secondaryButtonText}>
-              {t('focus.resultAgain')}
-            </Text>
-          </Pressable>
+            testID="focus-result-again"
+          />
         )}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
-}
-
-function withAlpha(hex: string, alpha: number): string {
-  const raw = hex.replace('#', '');
-  const full = raw.length === 3 ? raw.split('').map((char) => char + char).join('') : raw;
-  const red = parseInt(full.slice(0, 2), 16);
-  const green = parseInt(full.slice(2, 4), 16);
-  const blue = parseInt(full.slice(4, 6), 16);
-  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }
 
 function createStyles(theme: ThemeColors) {
@@ -128,21 +130,25 @@ function createStyles(theme: ThemeColors) {
       flex: 1,
       backgroundColor: theme.background,
     },
-    content: {
+    scrollView: {
       flex: 1,
+    },
+    content: {
+      flexGrow: 1,
       paddingHorizontal: 20,
+      paddingTop: 48,
       paddingBottom: 24,
       alignItems: 'center',
       justifyContent: 'center',
     },
     topSpacer: {
-      height: 48,
+      height: 8,
     },
     badgeContainer: {
       width: 160,
       height: 160,
       borderRadius: 80,
-      backgroundColor: withAlpha(theme.accent, 0.12),
+      backgroundColor: theme.accentMuted,
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: 24,
@@ -161,7 +167,7 @@ function createStyles(theme: ThemeColors) {
     },
     primaryButton: {
       width: '100%',
-      height: 52,
+      minHeight: 52,
       borderRadius: 14,
       backgroundColor: theme.accent,
       alignItems: 'center',
@@ -176,7 +182,7 @@ function createStyles(theme: ThemeColors) {
       color: theme.onAccent,
     },
     secondaryButton: {
-      height: 48,
+      minHeight: 48,
       alignItems: 'center',
       justifyContent: 'center',
       marginTop: 8,

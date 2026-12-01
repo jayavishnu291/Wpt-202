@@ -23,12 +23,21 @@ import { isOn, rules } from '../../../config/rules';
 import {
   clampDuration,
   getLastUsedFocusDuration,
+  remainingFocusSeconds,
+  SECONDS_PER_MINUTE,
   setLastUsedFocusDuration,
   stepCustomDuration,
 } from '../../domain/focus';
-import { getSettings, saveSettings } from '../../services/data';
+import {
+  getActiveFocusSession,
+  getSettings,
+  saveSettings,
+  startFocusSession,
+  toLocalISOString,
+} from '../../services/data';
 import { t } from '../../text/t';
-import { appConfig } from '../../../appConfig';
+import { appConfig } from '../../../config/app';
+import { PrimaryButton } from '../../ui/components';
 import { FocusFlowerCanvas } from '../../ui/focus/FocusFlowerCanvas';
 import { useTheme, type ThemeColors } from '../../ui/theme';
 
@@ -74,22 +83,76 @@ export default function FocusSetupScreen() {
       });
   }, [applyDuration]);
 
+  // Resume an unfinished session instead of allowing a second concurrent one.
+  useEffect(() => {
+    let cancelled = false;
+
+    void getActiveFocusSession()
+      .then((active) => {
+        if (cancelled || !active) {
+          return;
+        }
+
+        const startedAtMs = Date.parse(active.startAt);
+        router.replace({
+          pathname: '/focus/running',
+          params: {
+            duration: String(active.plannedMinutes),
+            seed: active.flowerSeed,
+            sessionId: active.id,
+            startAt: active.startAt,
+            remaining: String(
+              remainingFocusSeconds(
+                startedAtMs,
+                active.plannedMinutes * SECONDS_PER_MINUTE,
+                Date.now(),
+              ),
+            ),
+          },
+        });
+      })
+      .catch(() => {
+        // A database error must not prevent starting a new session.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const effectiveDuration = isCustom
     ? customValue
     : (selectedPreset ?? presets[0]);
 
-  const handleStart = () => {
+  const handleStart = async () => {
     // Remember and save last-used duration (both in memory and persistent storage)
     setLastUsedFocusDuration(effectiveDuration);
     void saveSettings({ default_focus_min: effectiveDuration }).catch(() => {});
 
     // PRD FR-FO-03: "Start" begins immediately and opens S-12
     const seed = Math.floor(Date.now() % 100000) + 1;
+    const startAt = toLocalISOString();
+
+    let sessionId = '';
+    try {
+      const session = await startFocusSession({
+        startAt,
+        plannedMinutes: effectiveDuration,
+        flowerSeed: String(seed),
+      });
+      sessionId = session.id;
+    } catch {
+      // Keep the Sprint 1 flow usable if storage is temporarily unavailable.
+    }
+
     router.replace({
       pathname: '/focus/running',
       params: {
         duration: String(effectiveDuration),
         seed: String(seed),
+        sessionId,
+        startAt,
+        remaining: String(effectiveDuration * SECONDS_PER_MINUTE),
       },
     });
   };
@@ -195,6 +258,7 @@ export default function FocusSetupScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('focus.stepperLess')}
+              accessibilityState={{ disabled: customValue <= rules.focus.customMinMinutes }}
               disabled={customValue <= rules.focus.customMinMinutes}
               onPress={() =>
                 setCustomValue((prev) => stepCustomDuration(prev, 'down'))
@@ -223,6 +287,7 @@ export default function FocusSetupScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('focus.stepperMore')}
+              accessibilityState={{ disabled: customValue >= rules.focus.customMaxMinutes }}
               disabled={customValue >= rules.focus.customMaxMinutes}
               onPress={() =>
                 setCustomValue((prev) => stepCustomDuration(prev, 'up'))
@@ -282,17 +347,13 @@ export default function FocusSetupScreen() {
         <View style={styles.grow} />
 
         {/* Primary Start button (PRD 8.3: one primary per screen) */}
-        <Pressable
-          accessibilityRole="button"
+        <PrimaryButton
+          label={t('focus.start')}
           accessibilityLabel={t('focus.start')}
-          onPress={handleStart}
-          style={({ pressed }) => [
-            styles.startButton,
-            pressed && styles.buttonPressed,
-          ]}
-        >
-          <Text style={styles.startButtonText}>{t('focus.start')}</Text>
-        </Pressable>
+          onPress={() => void handleStart()}
+          style={styles.startButton}
+          testID="focus-start"
+        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -416,11 +477,13 @@ function createStyles(theme: ThemeColors) {
       marginBottom: 16,
     },
     blockingText: {
+      flex: 1,
       fontSize: 16,
       color: theme.text,
     },
     editButton: {
-      height: 48,
+      minHeight: 48,
+      minWidth: 48,
       justifyContent: 'center',
       paddingHorizontal: 8,
     },
@@ -450,7 +513,7 @@ function createStyles(theme: ThemeColors) {
       minHeight: 24,
     },
     startButton: {
-      height: 52,
+      minHeight: 52,
       borderRadius: 14,
       backgroundColor: theme.accent,
       alignItems: 'center',

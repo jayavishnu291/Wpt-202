@@ -16,7 +16,7 @@ import {
   PETAL_COUNT_MAX,
   PETAL_COUNT_MIN,
   PETAL_SHAPES,
-  RARE_ONE_IN,
+  RARE_FLOWER_CHANCE,
 } from './flowerTypes';
 import type { FlowerSpec, SizeClass } from './flowerTypes';
 
@@ -66,7 +66,7 @@ function pick<T>(random: RandomFn, items: readonly T[]): T {
 // Size rule (FR-GA-04)
 // ---------------------------------------------------------------------------
 
-/** Under 25 min = small, 25 to 59 = medium, 60 or more = large. */
+/** Size bands are defined once in rules.focus.flowerSizeBandsMinutes. */
 export function getSizeClass(durationMinutes: number): SizeClass {
   if (durationMinutes >= LARGE_MIN_MINUTES) return 'large';
   if (durationMinutes >= MEDIUM_MIN_MINUTES) return 'medium';
@@ -98,8 +98,11 @@ export function generateFlower(seed: number, durationMinutes: number): FlowerSpe
   const centerColor = pick(random, CENTER_COLORS);
   const leafCount = pick(random, LEAF_COUNT_OPTIONS);
 
-  // Draw 7: rare roll (1-in-5). Always drawn, but only counts for large flowers.
-  const rareRoll = randomInt(random, 1, RARE_ONE_IN) === 1;
+  // Draw 7: rare roll. Always drawn, but only counts for large flowers.
+  // The numerator and denominator both come from rules.focus.rareFlowerChance.
+  const rareRoll =
+    randomInt(random, 1, RARE_FLOWER_CHANCE.denominator) <=
+    RARE_FLOWER_CHANCE.numerator;
 
   const sizeClass = getSizeClass(durationMinutes);
   const rare = sizeClass === 'large' && rareRoll;
