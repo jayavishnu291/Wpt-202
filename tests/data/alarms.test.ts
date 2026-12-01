@@ -18,11 +18,11 @@ describe('Alarm repository', () => {
     db.close();
   });
 
-  it('saves and reads an alarm without changing its values', async () => {
+  it('normalizes duplicate repeat days before saving and reading', async () => {
     const alarm: Alarm = {
       id: 'alarm-1',
       time: '06:30',
-      repeat_days: [1, 3, 5],
+      repeat_days: [1, 3, 3, 5],
       label: 'Wake up',
       enabled: true,
       mission_type: 'math',
@@ -38,7 +38,15 @@ describe('Alarm repository', () => {
 
     await saveAlarm(alarm, db);
 
-    await expect(listAlarms(db)).resolves.toEqual([alarm]);
+    await expect(listAlarms(db)).resolves.toEqual([
+      { ...alarm, repeat_days: [1, 3, 5] },
+    ]);
+
+    const storedRows = await db.all<{ repeat_days: string }>(
+      'SELECT repeat_days FROM alarms WHERE id = ?',
+      [alarm.id],
+    );
+    expect(storedRows[0]?.repeat_days).toBe('[1,3,5]');
   });
 
   it('rejects invalid and duplicate alarm entries', async () => {
@@ -62,6 +70,11 @@ describe('Alarm repository', () => {
     await saveAlarm(alarm, db);
     await expect(saveAlarm({ ...alarm, id: 'alarm-2' }, db))
       .rejects.toThrow('Duplicate alarm.');
+    await expect(saveAlarm({
+      ...alarm,
+      id: 'alarm-3',
+      repeat_days: [1, 1, 3, 5],
+    }, db)).rejects.toThrow('Duplicate alarm.');
     await expect(saveAlarm({ ...alarm, id: 'alarm-3', time: '25:00' }, db))
       .rejects.toThrow('Alarm time must use HH:mm format.');
   });

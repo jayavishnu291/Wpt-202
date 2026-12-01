@@ -12,6 +12,7 @@
   "include": [
     "src",
     "config",
+    "tests",
     "app.config.ts"
   ]
 }

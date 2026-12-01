@@ -40,7 +40,7 @@ export function GardenTestScreen({ onBack }: GardenTestScreenProps) {
 
   return (
     <View style={[styles.root, { width, height }]}>
-      {layout !== null && <GardenScene layout={layout} reduceMotion={true} />}
+      {layout !== null && <GardenScene layout={layout} />}
 
       {layout !== null && (
         <View pointerEvents="none" style={labelStyle}>

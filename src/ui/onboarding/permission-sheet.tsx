@@ -29,36 +29,36 @@ export type PermissionType =
 
 const PERMISSION_CONTENT: Record<
   PermissionType,
-  { titleKey: TextKey; messageKey: TextKey; icon: string }
+  { titleKey: TextKey; explainerKey: TextKey; icon: string }
 > = {
   notifications: {
     titleKey: 'onboarding.permissionContent.notifications.title',
-    messageKey: 'onboarding.permissionContent.notifications.message',
+    explainerKey: 'permissions.notifications.explainer',
     icon: '\u{1F514}',
   },
   alarms: {
     titleKey: 'onboarding.permissionContent.alarms.title',
-    messageKey: 'onboarding.permissionContent.alarms.message',
+    explainerKey: 'permissions.alarmsIphone.explainer',
     icon: '\u{23F0}',
   },
   exactAlarms: {
     titleKey: 'onboarding.permissionContent.exactAlarms.title',
-    messageKey: 'onboarding.permissionContent.exactAlarms.message',
+    explainerKey: 'permissions.exactAlarms.explainer',
     icon: '\u{23F0}',
   },
   fullScreenAlarm: {
     titleKey: 'onboarding.permissionContent.fullScreenAlarm.title',
-    messageKey: 'onboarding.permissionContent.fullScreenAlarm.message',
+    explainerKey: 'permissions.fullScreenAlarm.explainer',
     icon: '\u{1F305}',
   },
   usageAccess: {
     titleKey: 'onboarding.permissionContent.usageAccess.title',
-    messageKey: 'onboarding.permissionContent.usageAccess.message',
+    explainerKey: 'permissions.usageAccess.explainer',
     icon: '\u{1F4F1}',
   },
   displayOverApps: {
     titleKey: 'onboarding.permissionContent.displayOverApps.title',
-    messageKey: 'onboarding.permissionContent.displayOverApps.message',
+    explainerKey: 'permissions.overlay.explainer',
     icon: '\u{1F4AC}',
   },
 };
@@ -107,7 +107,7 @@ export default function PermissionSheet({
           </Text>
 
           <Text style={styles.message}>
-            {message ?? t(content.messageKey)}
+            {message ?? t(content.explainerKey)}
           </Text>
 
           <Text style={styles.note}>

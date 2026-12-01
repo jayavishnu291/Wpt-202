@@ -18,6 +18,7 @@ export const en = {
     cancel: "Cancel", // PROPOSED
     estimate: "(estimate)",
     done: "Done", // PROPOSED
+    continue: "Continue", // PROPOSED
     fix: "Fix", // PRD AC-ON-3
     later: "Later", // PRD FR-ON-10
     next: "Next", // PRD FR-ON-03
@@ -86,10 +87,6 @@ export const en = {
     brandGuideOpenSettings: "Open settings", // PRD 9.1.2
     brandGuideLater: "Later", // PRD FR-ON-10
     brandGuideDone: "Done", // PROPOSED
-    brands: {
-      xiaomi: "Xiaomi, Redmi, POCO", oppo: "Oppo", realme: "Realme", oneplus: "OnePlus", vivo: "Vivo",
-      samsung: "Samsung", huawei: "Huawei, Honor", tecno: "Tecno", infinix: "Infinix", // PRD 9.1.2 brand list
-    },
     // Example steps from PRD 9.1.2. Quality squad replaces with verified per-brand steps.
     stepAutostart: "Allow autostart",
     stepBattery: "Set battery to No restrictions",
@@ -131,48 +128,6 @@ export const en = {
       subtitle: "Some Android phones limit background activity to save battery. Choose your phone brand to see where these settings may be found.",
       disclaimer: "Settings names and availability vary by phone model and Android version. You can skip these steps and review them later.",
       continueToGarden: "Continue to garden",
-      xiaomi: {
-        brand: "Xiaomi / Redmi / POCO",
-        step1: "Open Settings and select Apps.",
-        step2: "Find your app under Manage apps.",
-        step3: "Open Battery saver and choose No restrictions, if available.",
-        step4: "Check Autostart and allow it if your device provides that option.",
-      },
-      samsung: {
-        brand: "Samsung",
-        step1: "Open Settings and select Battery.",
-        step2: "Open Background usage limits.",
-        step3: "Check Sleeping apps and Deep sleeping apps.",
-        step4: "If needed, add your app to Never sleeping apps.",
-      },
-      oneplus: {
-        brand: "OnePlus / OPPO / realme",
-        step1: "Open Settings and find Battery settings.",
-        step2: "Look for App battery management or Background activity.",
-        step3: "Allow background activity for your app, if available.",
-        step4: "Check Auto launch or Startup manager if your device provides it.",
-      },
-      vivo: {
-        brand: "Vivo / iQOO",
-        step1: "Open Settings and find Battery.",
-        step2: "Look for Background power consumption management.",
-        step3: "Allow background activity for your app, if available.",
-        step4: "Check Autostart settings if your device provides them.",
-      },
-      huawei: {
-        brand: "Huawei / HONOR",
-        step1: "Open Settings and select Apps.",
-        step2: "Find your app and open App launch settings.",
-        step3: "If available, manage automatic launch and background activity manually.",
-        step4: "Allow the background activity needed by your app.",
-      },
-      pixel: {
-        brand: "Pixel / Stock Android",
-        step1: "Open Settings and select Apps.",
-        step2: "Choose your app and open App battery usage.",
-        step3: "Review the background usage setting.",
-        step4: "Allow background usage if required by your device.",
-      },
     },
   },
 
@@ -342,10 +297,14 @@ export const en = {
     resultHome: "Back to Home",
     // S-11 Focus setup
     setupTitle: "Focus", // PROPOSED
+    howLong: "How long?", // W2 design pack S-11
     custom: "Custom",
     blockingCount: "Blocking: {count} apps", // PRD FR-FO-02 "Blocking: N apps"
     blockingCountOne: "Blocking: {count} app",
     blockingEdit: "Edit", // PROPOSED ("an edit link")
+    blockingHint: "App blocking list can be configured in Settings.",
+    stepperLess: "Less time",
+    stepperMore: "More time",
     labelStudy: "Study",
     labelWork: "Work",
     labelReading: "Reading",
@@ -355,12 +314,17 @@ export const en = {
     // S-12 Focus in progress
     runTitle: "Focus in progress", // PRD N-06
     timeLeft: "{time} left", // PROPOSED
+    growing: "Your flower is growing", // W2 design pack S-12
+    passUsed: "Pass used", // W2 design pack S-12
+    devSpeedUp: "x60 (dev)", // W2 design pack S-12
+    devSpeedUpActive: "x60 (ON)",
     stageSeed: "Seed", stageSprout: "Sprout", stageBud: "Bud", stageBloom: "Bloom", // PRD FR-FO-05 stage names
     takePass: "Take a pass", // PRD FR-FO-04
     giveUp: "Give up",
     giveUpConfirm: "End now? Your flower will stay a bud.", // PRD FR-FO-10
     giveUpYes: "End session", // PROPOSED
     giveUpNo: "Keep going", // PROPOSED
+    endNow: "End now", // W2 design pack S-12
     reminderDuringFocus: "Finish or end your focus to start your night.",
     // S-13 Focus result
     resultTitle: "Focus result", // PROPOSED
@@ -536,6 +500,56 @@ export const en = {
     skipNext: "Skip next alarm", // PRD FR-AL-13
     save: "Save",
     delete: "Delete alarm", // PROPOSED
+  },
+
+  // ---- Time picker (G3): labels read by screen readers ---------------------
+  timePicker: {
+    hour: "Hour", // PROPOSED
+    minute: "Minute", // PROPOSED
+    hourUp: "Increase hour", // PROPOSED
+    hourDown: "Decrease hour", // PROPOSED
+    minuteUp: "Increase minute", // PROPOSED
+    minuteDown: "Decrease minute", // PROPOSED
+  },
+
+  // ---- Component gallery (G3, developer-only screen) -----------------------
+  devGallery: {
+    screenTitle: "Component gallery", // PROPOSED
+    devOnly: "Developer tool. Users never see this screen.", // PROPOSED
+    nightSwitch: "Night theme", // PROPOSED
+    bothSwitch: "Show Day and Night together", // PROPOSED
+    dayHeading: "Day theme", // PROPOSED
+    nightHeading: "Night theme", // PROPOSED
+    sectionText: "Text styles", // PROPOSED
+    sectionButtons: "Buttons", // PROPOSED
+    sectionCard: "Card", // PROPOSED
+    sectionToggle: "Toggle", // PROPOSED
+    sectionTime: "Time picker", // PROPOSED
+    sectionBanner: "Banner", // PROPOSED
+    sectionSheet: "Bottom sheet", // PROPOSED
+    sampleDisplay: "Display: big headline", // PROPOSED
+    sampleTitle: "Title: screen title", // PROPOSED
+    sampleHeading: "Heading: section heading", // PROPOSED
+    sampleBody: "Body: normal reading text in Nunito.", // PROPOSED
+    sampleBodyStrong: "Body strong: emphasised text", // PROPOSED
+    sampleSmall: "Small: compact secondary text", // PROPOSED
+    sampleCaption: "Caption: hints and small notes", // PROPOSED
+    sampleButton: "Button: label style", // PROPOSED
+    sampleTimer: "00:25:00", // PROPOSED
+    primary: "Primary button", // PROPOSED
+    primaryDisabled: "Primary, disabled", // PROPOSED
+    secondary: "Secondary button", // PROPOSED
+    secondaryDisabled: "Secondary, disabled", // PROPOSED
+    continueBtn: "Continue", // PROPOSED
+    cardTitle: "Card title", // PROPOSED
+    cardBody: "A card groups related things on a surface.", // PROPOSED
+    toggleOff: "Toggle, off", // PROPOSED
+    toggleOn: "Toggle, on", // PROPOSED
+    toggleDisabled: "Toggle, on and disabled", // PROPOSED
+    timeValue: "Chosen time: {time}", // PROPOSED
+    fixPressed: "Fix pressed {count} times", // PROPOSED
+    fixPressedOne: "Fix pressed once", // PROPOSED
+    openSheet: "Open permission sheet", // PROPOSED
   },
 
   // ---- S-40 to S-42 Morning ------------------------------------------------

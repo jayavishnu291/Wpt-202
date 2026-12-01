@@ -109,6 +109,8 @@ export async function saveAlarm(
     throw new Error('Alarm repeat days are invalid.');
   }
 
+  const repeatDays = [...new Set(alarm.repeat_days)];
+
   if (countLabelCharacters(alarm.label) > rules.alarms.maximumLabelCharacters) {
     throw new Error('Alarm label is too long.');
   }
@@ -177,7 +179,7 @@ export async function saveAlarm(
     item.id !== alarm.id &&
     item.time === alarm.time &&
     item.repeat_days.slice().sort().join(',') ===
-      alarm.repeat_days.slice().sort().join(','),
+      repeatDays.slice().sort().join(','),
   );
 
   if (duplicate) {
@@ -207,7 +209,7 @@ export async function saveAlarm(
     [
       alarm.id,
       alarm.time,
-      JSON.stringify(alarm.repeat_days),
+      JSON.stringify(repeatDays),
       alarm.label,
       Number(alarm.enabled),
       alarm.mission_type,
