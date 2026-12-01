@@ -7,7 +7,8 @@
 Golf integrated work for G1-G6 on `golf/sprint1-integration`; the code is present, but physical-device acceptance is not recorded for these cards.
 G3 reusable components were selectively integrated while the existing theme infrastructure was preserved for compatibility. The complete G3 ThemeProvider/theme rewrite was not integrated.
 Automated checks pass except `npm run test:text`, which has 3 failures in the `focus.questionBody` assertion.
-FC-6's 150-flower/31-star layout is confirmed by code and automated tests only, not by a phone run or performance measurement.
+FC-6's 150-flower/31-star layout is confirmed by code and automated tests only, not by a phone run or performance measurement. Star-only twinkle and reduced-motion handling are implemented in code; their visual/performance behavior remains unverified on a phone.
+The committed HEAD is `fff206c`. This note also records an uncommitted G1 twinkle/reduced-motion working-tree change made during the audit; no commit or push was performed.
 
 ## 2. Cards finished
 
@@ -28,12 +29,13 @@ Use a development build or the Android Test APK from [android-test-apk.yml](../.
 
 **Card: G1 - Garden and Home**
 1. In a development build, open Home and use the development-only Garden Test entry.
-2. Confirm the screen reports 150 flowers and 31 stars.
-3. Separately open the Home tab and check its visible garden/home content.
+2. Confirm the screen reports 150 flowers and 31 stars and that only stars change opacity over time.
+3. Repeat with the phone's Reduce Motion setting on; the twinkle must stop.
+4. Separately open the Home tab and check its visible garden/home content.
 
 **Tester should see:** target layout counts and Home content render. Record phone model, Android version, RAM, visual smoothness, and a video for an FC-6 run.
 **Build:** development for the current Home shortcut; a release/test-build launch path is not established for valid FC-6 timing.
-**Test settings:** the helper renders `GardenScene` with `reduceMotion={true}` and explicitly labels DEV timing invalid. Do not use DEV timing to claim animation smoothness. No FC-6 switch setting was recorded; `SW-07` is `true` in the current rules.
+**Test settings:** the helper now omits the `reduceMotion` override, so `GardenScene` follows the device Reduce Motion setting. It still labels DEV timing invalid. Do not use DEV timing to claim animation smoothness. No FC-6 switch setting was recorded; `SW-07` is `true` in the current rules.
 
 **Card: G2 - Navigation**
 1. Launch the app and open Home, History, Alarms, and Settings.
@@ -54,7 +56,7 @@ Use a development build or the Android Test APK from [android-test-apk.yml](../.
 
 **Card: G4 - Onboarding**
 1. Open `/onboarding` through a test harness or direct Expo Router navigation.
-2. Proceed through Welcome, How it works, Set times, notification explanation, and OEM guide.
+2. Proceed through Welcome, How it works, Set times, the `permissions.notifications.explainer` sheet, and the OEM guide only when `needsBrandGuide()` returns true.
 3. Save the settings and complete the flow; relaunch and verify persistence.
 
 **Tester should see:** the flow advances and returns to Home after completion.
@@ -85,7 +87,7 @@ Use a development build or the Android Test APK from [android-test-apk.yml](../.
 
 | FC | Runs | Passes | Result | Recommended switch setting | Evidence link |
 |---|---:|---:|---|---|---|
-| FC-6 | Not recorded | Not recorded | Target constants verified in code/tests only; physical smoothness and phone evidence not verified | Not recorded | [gardenLayout.ts](../src/domain/gardenLayout.ts), [GardenTestScreen.tsx](../src/dev/GardenTestScreen.tsx) |
+| FC-6 | Not recorded | Not recorded | Target constants, cached drawing, star-only twinkle and reduced-motion handling are verified in code/tests only; physical smoothness and phone evidence not verified | Not recorded | [gardenLayout.ts](../src/domain/gardenLayout.ts), [GardenScene.tsx](../src/ui/garden/GardenScene.tsx), [GardenTestScreen.tsx](../src/dev/GardenTestScreen.tsx) |
 
 Phone model, Android version, RAM, flower count, star count, smoothness, and video are in sections 5 and 7 as unverified/pending.
 The layout test passed 29 tests, including 150 flowers and 31 stars, but this is not a physical-device result.
@@ -110,25 +112,15 @@ The layout test passed 29 tests, including 150 flowers and 31 stars, but this is
 
 - Flowers: 150 (implementation verified)
 - Stars: 31 (implementation verified)
+- Star-only twinkle: implemented in code; not visually verified
 - Automated layout tests: Available
 - Physical-device performance: Not verified
 - Animation smoothness: Not verified
 - Reduced-motion behavior on device: Not verified
 
 ## Screenshots / Visual Evidence
-### Home Screen
 
-![Golf Home Screen](../screenshots/home.png)
-
-### Garden Screen
-
-![Golf Garden Screen](../screenshots/garden.png)
-
-### Focus Session
-
-![Golf Focus Session](../screenshots/focus-session.png)
-
-These screenshots show the current UI implementation. They are visual evidence only and do not confirm physical-device performance, smoothness, or complete acceptance testing.
+No tracked screenshot, video, or physical-device evidence files were found for Golf. Evidence must be added before visual or FC-6 sign-off; do not infer it from code or from local untracked build artifacts.
 
 ## Pending Validation
 
@@ -149,10 +141,10 @@ Physical-device validation and remaining acceptance checks are pending.
 | `npm run test:text` has 3 failures around `focus.questionBody`: source text interpolates `{appName}` while tests expect wording without that interpolation | No Golf issue link found | Not assessed |
 | G3 `ComponentGalleryScreen` is not registered as a route and no in-app consumer was found | No Golf issue link found | Not assessed |
 | G4 onboarding has a route but no first-launch routing or visible in-app entry | No Golf issue link found | Not assessed |
-| FC-6 helper forces reduced motion and is labeled invalid for DEV timing | No Golf issue link found | Not assessed |
+| FC-6 helper follows the device Reduce Motion setting and is labeled invalid for DEV timing; no physical twinkle check is recorded | No Golf issue link found | Not assessed |
 | G6 integration changes still await Hotel review | No issue link recorded | Not assigned |
 
-No Golf-specific GitHub issues were returned by repository issue search. This does not establish that no task-board items exist.
+No Golf issue links are recorded in this note. Issue and PR review state were not rechecked from GitHub for this working-tree audit, so no claim is made that they do or do not exist.
 
 ## 7. Not finished
 
@@ -169,7 +161,7 @@ No Golf-specific GitHub issues were returned by repository issue search. This do
 ## 8. Questions for Product Owner
 
 - Should `focus.questionBody` include the app name, or should the test expectation change?
-- Which SW-07 setting and build/path should Sprint 2 use for FC-6, and must the scene allow normal motion for performance evidence?
+- Which SW-07 setting and build/path should Sprint 2 use for FC-6, and should physical evidence be captured with Reduce Motion off, on, or both?
 - Should onboarding run automatically for first-time users, or remain manually/test-route reachable?
 - Who will review and sign off Golf work after Sprint 2 testing?
 
@@ -178,11 +170,13 @@ No Golf-specific GitHub issues were returned by repository issue search. This do
 - **Repository:** WPT-202
 - **Checkout:** `C:\Projects\Wpt-202-integration`
 - **Branch:** `golf/sprint1-integration`
-- **Current HEAD:** `1ca82431b2e65a4b25580424e1d4753e47522a12` - `Integrate G3 theme components`
-- **Relevant integration commits:** `3a74271` (G1/G4), `5c08bd6` (G2/G6), `d284556` (G1/G4 with G2/G6), `42c3ce4` (G5), `1ca8243` (G3). These commits are ancestors of HEAD.
+- **Current committed HEAD:** `fff206c02768e338116b9e0c3409626269af098d` - `fix(golf): address G4 onboarding audit findings`. It changes `site/privacy.html`, `src/app/onboarding/index.tsx`, `src/ui/onboarding/oem-guide.tsx`, and `src/ui/onboarding/permission-sheet.tsx`.
+- **Working tree:** uncommitted G1 changes add star-only twinkle and reduced-motion handling in `src/ui/garden/GardenScene.tsx` and stop the FC-6 helper from forcing reduced motion in `src/dev/GardenTestScreen.tsx`. Uncommitted G4 cleanup removes unused duplicate brand/OEM strings from `src/text/en.ts`. No commit, push, merge, rebase or cherry-pick was performed.
+- **Relevant integration commits:** `3a74271` (G1/G4), `5c08bd6` (G2/G6), `d284556` (G1/G4 with G2/G6), `42c3ce4` (G5), `1ca8243` (G3), `fff206c` (G4 audit fixes). These commits are ancestors of HEAD.
+- **Upstream/branch state:** `golf/sprint1-integration` tracked `origin/golf/sprint1-integration` at check time. `git rev-list --left-right --count origin/main...HEAD` reported `17 7` (17 commits behind, 7 ahead). No GitHub PR URL or review result is recorded locally; no PR/review status is inferred.
 - **Existing report:** [G2/G6 test report](./g2-g6-test-report.md).
 - **Template:** [handover-note-template.md](./handover-note-template.md).
-- **Relevant source:** [gardenLayout.ts](../src/domain/gardenLayout.ts), [GardenTestScreen.tsx](../src/dev/GardenTestScreen.tsx), [ComponentGalleryScreen.tsx](../src/dev/ComponentGalleryScreen.tsx), [rules.ts](../config/rules.ts).
+- **Relevant source:** [gardenLayout.ts](../src/domain/gardenLayout.ts), [GardenScene.tsx](../src/ui/garden/GardenScene.tsx), [GardenTestScreen.tsx](../src/dev/GardenTestScreen.tsx), [permission-sheet.tsx](../src/ui/onboarding/permission-sheet.tsx), [oem-guide.tsx](../src/ui/onboarding/oem-guide.tsx), [brandGuide.ts](../src/domain/brandGuide.ts), [en.ts](../src/text/en.ts), [ComponentGalleryScreen.tsx](../src/dev/ComponentGalleryScreen.tsx), [rules.ts](../config/rules.ts).
 - **Test reports/evidence:** no Golf screenshots, videos, physical-device results, or current APK artifact link were found. The historical G2/G6 report records physical work as pending.
-- **Automated validation:** `npm run typecheck` passed; `npm run lint` passed; `npm test -- --runInBand` passed (14 suites, 213 tests); `npm run test:data -- --runInBand` passed (5 suites, 13 tests); `npm run check:text` passed (44 files, 0 problems); isolated `brandGuide.test.ts` passed (36 tests); `flowers.test.ts` passed (17 tests); `gardenLayout.test.ts` passed (29 tests); `npm run test:text` had 11 passes and 3 failures described above.
+- **Automated validation after the uncommitted G1 change:** `npm run typecheck` passed; `npm run lint` passed; `npm test -- --runInBand` passed (14 suites, 213 tests); `npm run test:data -- --runInBand` passed (5 suites, 13 tests); `npm run check:text` passed (44 files, 0 problems); `npx tsx src/domain/gardenLayout.test.ts` passed (29 tests); `npx tsx src/domain/flowers.test.ts` passed (17 tests); `npx jest --runInBand --testMatch '<rootDir>/src/domain/brandGuide.test.ts'` passed (36 tests); `npm run test:text` still has 11 passes and 3 failures described above.
 - **PRD evidence:** no standalone PRD document was found. Source-cited identifiers were not cross-checked against an original PRD document.

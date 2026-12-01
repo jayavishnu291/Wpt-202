@@ -9,12 +9,14 @@
  *
  * Speed idea: all 150 flowers are recorded ONCE into a single Skia Picture
  * (a saved list of draw commands), so each frame is one cheap "replay".
- * Stars are a few batched Paths. No Math.random() anywhere.
+ * Stars are a few batched Paths whose opacity twinkles on a slow JS timer;
+ * flowers and backgrounds are never redrawn by the twinkle. No Math.random().
  *
  * IMPORTANT: pass a STABLE `layout` (create it with useMemo in the parent).
  * A new layout object means the whole scene is rebuilt.
  */
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { Canvas, Path, Picture, Rect, Skia } from '@shopify/react-native-skia';
 import type { SkCanvas, SkPaint, SkPath, SkPathBuilder, SkPicture } from '@shopify/react-native-skia';
 import type { GardenLayout, PositionedFlower, PositionedStar } from '../../domain/gardenLayout';
@@ -52,14 +54,50 @@ const LEAF_WIDTH_RATIO = 0.26; // leaf half-width / leaf length
 const LEAF_ANGLE = (70 * Math.PI) / 180; // leaf direction from straight up
 const TWO_PI = Math.PI * 2;
 
-/** Star brightness groups: stars with different twinklePhase get different (static) brightness. */
+/** Base brightness for the three star groups created from twinklePhase. */
 const STAR_OPACITIES: readonly number[] = [0.6, 0.8, 1];
+
+/** A slow opacity step keeps the twinkle calm and limits JS re-renders. */
+const TWINKLE_STEP_MS = 900;
+const TWINKLE_AMPLITUDE = 0.18;
+const TWINKLE_MIN_OPACITY = 0.35;
 
 // ---------------------------------------------------------------------------
 // Small drawing helpers (no objects created per point)
 // ---------------------------------------------------------------------------
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
+}
+
+/** Follows the phone's Reduce Motion setting when no explicit override is given. */
+function useSystemReduceMotion(): boolean | null {
+  // null = not queried yet. Until then the caller stays still, which is the
+  // safe choice for someone who asked their phone to reduce motion.
+  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (active) setReduceMotion(enabled);
+      })
+      .catch(() => {
+        // Keep null: an unreadable setting must not start motion by default.
+      });
+
+    const subscription = AccessibilityInfo.addEventListener(
+      'reduceMotionChanged',
+      setReduceMotion,
+    );
+
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
+
+  return reduceMotion;
 }
 
 /** A cache so each colour makes only one SkPaint. */
@@ -259,7 +297,7 @@ function buildFlowerPicture(layout: GardenLayout): SkPicture {
 // ---------------------------------------------------------------------------
 interface StarBatch {
   key: number;
-  opacity: number;
+  baseOpacity: number;
   path: SkPath;
 }
 
@@ -285,10 +323,23 @@ function buildStarBatches(stars: readonly PositionedStar[]): StarBatch[] {
   for (let i = 0; i < groups; i += 1) {
     const path = paths[i];
     if (path !== undefined && (counts[i] ?? 0) > 0) {
-      batches.push({ key: i, opacity: STAR_OPACITIES[i] ?? 1, path: path.detach() });
+      batches.push({ key: i, baseOpacity: STAR_OPACITIES[i] ?? 1, path: path.detach() });
     }
   }
   return batches;
+}
+
+/** Stars twinkle out of phase; flowers and backgrounds never receive these values. */
+function getTwinkleOpacities(
+  batches: readonly StarBatch[],
+  step: number,
+  enabled: boolean,
+): readonly number[] {
+  return batches.map((batch, index) => {
+    if (!enabled) return batch.baseOpacity;
+    const wave = Math.sin(((step + index * 2) * Math.PI) / 4);
+    return clamp(batch.baseOpacity + TWINKLE_AMPLITUDE * wave, TWINKLE_MIN_OPACITY, 1);
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -298,16 +349,34 @@ export interface GardenSceneProps {
   /** Create with createGardenLayout() inside useMemo, so the reference stays stable. */
   layout: GardenLayout;
   /**
-   * True when the phone's Reduce Motion setting is on.
-   * This first version has NO animation (stars are static), so both values
-   * draw the same scene. The twinkle step must switch off when this is true.
+   * Explicit override for tests and harnesses. True disables star twinkle;
+   * false enables it. When omitted, the scene follows the phone's Reduce
+   * Motion setting and stays still until that setting has been read.
    */
   reduceMotion?: boolean;
 }
 
-export const GardenScene = memo(function GardenScene({ layout }: GardenSceneProps) {
+export const GardenScene = memo(function GardenScene({ layout, reduceMotion }: GardenSceneProps) {
+  const systemReduceMotion = useSystemReduceMotion();
+  const motionDisabled = reduceMotion ?? systemReduceMotion ?? true;
+  const [twinkleStep, setTwinkleStep] = useState(0);
+
+  useEffect(() => {
+    if (motionDisabled) return;
+
+    const intervalId = setInterval(() => {
+      setTwinkleStep((step) => step + 1);
+    }, TWINKLE_STEP_MS);
+
+    return () => clearInterval(intervalId);
+  }, [motionDisabled]);
+
   const flowerPicture = useMemo(() => buildFlowerPicture(layout), [layout]);
   const starBatches = useMemo(() => buildStarBatches(layout.stars), [layout]);
+  const starOpacities = useMemo(
+    () => getTwinkleOpacities(starBatches, twinkleStep, !motionDisabled),
+    [starBatches, twinkleStep, motionDisabled],
+  );
   const canvasStyle = useMemo(
     () => ({ width: layout.width, height: layout.height }),
     [layout.width, layout.height],
@@ -324,8 +393,13 @@ export const GardenScene = memo(function GardenScene({ layout }: GardenSceneProp
         color={GROUND_COLOR}
       />
       <Picture picture={flowerPicture} />
-      {starBatches.map((batch) => (
-        <Path key={batch.key} path={batch.path} color={STAR_COLOR} opacity={batch.opacity} />
+      {starBatches.map((batch, index) => (
+        <Path
+          key={batch.key}
+          path={batch.path}
+          color={STAR_COLOR}
+          opacity={starOpacities[index] ?? batch.baseOpacity}
+        />
       ))}
     </Canvas>
   );
