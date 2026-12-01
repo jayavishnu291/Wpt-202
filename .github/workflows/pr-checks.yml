@@ -26,3 +26,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test -- --ci
+      - run: npm run test:garden
+      - run: npm run test:text
+      - run: npm run check:text

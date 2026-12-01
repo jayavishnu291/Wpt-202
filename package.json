@@ -48,9 +48,11 @@
     "web": "expo start --web",
     "test": "jest",
     "test:data": "jest tests/data",
+    "test:garden": "tsx src/domain/flowers.test.ts && tsx src/domain/gardenLayout.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "check:text": "node scripts/check-no-raw-text.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "test:text": "tsx --test src/text/__tests__/text.test.ts"
   },
   "private": true

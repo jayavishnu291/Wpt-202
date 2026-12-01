@@ -18,20 +18,22 @@ export const rules = {
     customStepMinutes: 5,
     minimumMinutes: 10,
 
-    // Tech Architecture 11.1: flower-size thresholds (minutes)
-    flowerSizeBandsMinutes: [25, 60],
-
-    // Tech Architecture 11.1: rare flower probability
-    rareFlowerChance: { numerator: 1, denominator: 5 },
-
-    // G5 focus rules: placeholder dummy count, developer speed-up, and flower stage thresholds
+    // Requested by Golf for the focus screens.
     dummyBlockedAppsCount: 4,
+    // Requested by Golf for the focus screens; dev builds only.
     devSpeedMultiplier: 60,
+    // Requested by Golf for the focus screens.
     stageThresholds: {
       seedMax: 0.25,
       sproutMax: 0.50,
       budMax: 1.00,
     },
+
+    // Tech Architecture 11.1: flower-size thresholds (minutes)
+    flowerSizeBandsMinutes: [25, 60],
+
+    // Tech Architecture 11.1: rare flower probability
+    rareFlowerChance: { numerator: 1, denominator: 5 },
   },
 
   night: {
@@ -158,10 +160,10 @@ export const TIME_RULES = {
 } as const;
 
 export const switches = {
-  "SW-01": false, // iPhone lock detection
-  "SW-02": false, // iPhone re-ring
-  "SW-03": "B" as "A" | "B" | "C", // iPhone snooze: "A" | "B" | "C"
-  "SW-04": false, // iPhone volume ramp
+  "SW-01": false, // iPhone lock detection: off until FC-2 passes (Sprint 2)
+  "SW-02": false, // iPhone re-ring: off until FC-1 passes (Sprint 2)
+  "SW-03": "B" as "A" | "B" | "C", // iPhone snooze: B (in-app) until FC-3 + OD-07 (Sprint 2)
+  "SW-04": false, // iPhone volume ramp: off until FC-7 (Sprint 2)
   "SW-05": true, // Android blocking
   "SW-06": true, // Shake mission
   "SW-07": true, // Bigger or rarer flowers

@@ -28,7 +28,7 @@ import {
 } from '../../domain/focus';
 import { getSettings, saveSettings } from '../../services/data';
 import { t } from '../../text/t';
-import { appConfig } from '../../../appConfig';
+import { appConfig } from '../../../config/app';
 import { FocusFlowerCanvas } from '../../ui/focus/FocusFlowerCanvas';
 import { useTheme, type ThemeColors } from '../../ui/theme';
 

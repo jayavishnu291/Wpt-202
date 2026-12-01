@@ -14,6 +14,8 @@ Run these commands locally:
 - `npm run lint` runs ESLint and fails on warnings or errors.
 - `npm test` runs the Jest test suite.
 
+Native changes: run Android Debug Build on your branch before merging.
+
 The **PR CI** workflow runs for pull requests targeting `main` when they are opened, synchronized, reopened, or marked ready for review. Typecheck, lint, and tests must all pass before merging. Merge queue (`merge_group`) is not used because it is unavailable for private repositories on the GitHub Free plan.
 
 The **Android Debug Build** workflow runs on pushes to `main` and can also be started manually. It uses Java 17, runs Expo prebuild, and builds the debug APK with Gradle using the development application ID `in.whitepixeltechnologies.wpt202a.dev`.
