@@ -37,13 +37,22 @@ type AlarmEngineNative = {
     getStatus: () => AlarmEngineStatus;
     openExactAlarmSettings: () => boolean;
     openFullScreenSettings: () => boolean;
-
+   scheduleAlarm: (
+    id: string,
+    timeMs: number,
+    localTime: string,
+    repeatDays: number[],
+) => Promise<'exact' | 'inexact'>;
+  cancelAlarm: (
+    id: string
+  ) => Promise<boolean>;
     scheduleTestAlarm: (
         timeMs: number
     ) => Promise<'exact' | 'inexact'>;
 
     cancelTestAlarm: () => Promise<boolean>;
     readLog: () => string;
+    getRecoveryState: (alarmId: string) => string;
     clearLog: () => boolean;
 };
 
@@ -112,4 +121,34 @@ export function readLog(): AlarmLogEntry[] {
 
 export function clearLog(): void {
     native().clearLog();
+}
+export function scheduleAlarm(
+    id: string,
+    timeMs: number,
+    localTime: string,
+    repeatDays: number[],
+): Promise<'exact' | 'inexact'> {
+    return native().scheduleAlarm(
+        id,
+        timeMs,
+        localTime,
+        repeatDays,
+    );
+}
+export function cancelAlarm(
+  id: string
+): Promise<boolean> {
+  return native().cancelAlarm(id);
+}
+export type AlarmRecoveryState = {
+  nextTriggerAt: number | null;
+  missedAt: number | null;
+};
+
+export function getRecoveryState(
+  alarmId: string,
+): AlarmRecoveryState | null {
+  return JSON.parse(
+    native().getRecoveryState(alarmId),
+  ) as AlarmRecoveryState | null;
 }
