@@ -16,7 +16,7 @@ India built the shared foundations for Sprint 1: the rules config and iPhone saf
 | [I2 Business rule config](https://tasks.whitepixeltechnologies.in/cards/1893643514013549849) | see card | Done (iPhone switches on safe settings: SW-01 off, SW-02 off, SW-03 B, SW-04 off) |
 | [I3 Shared text file and `t()` helper](https://tasks.whitepixeltechnologies.in/cards/1893643514013549850) | PRD 17, 9.1.1, 9.11 | Done (every screen uses `src/text/`, root copies deleted, text test 14/14, typed-in text check 0 problems) |
 | [I4 Bug tracker and results sheet](https://tasks.whitepixeltechnologies.in/cards/1893643515489944883) | PRD 19, 20; BRD 23 | Done |
-| [I5 Brand guide content](https://tasks.whitepixeltechnologies.in/cards/1893643514063881501) | PRD 9.1.2 | Partly done (all 9 brands are still "from public source"; none checked on a team phone) |
+| [I5 Brand guide content](https://tasks.whitepixeltechnologies.in/cards/1893643514063881501) | PRD 9.1.2 | Partly done (Realme C61 and Oppo A5x 5G partially device-verified; the other 7 brands remain based on public sources and are not device-tested) |
 | [I6 Date and time helpers](https://tasks.whitepixeltechnologies.in/cards/1893643514021938460) | see card | Done |
 | [I7 Handover template and India note](https://tasks.whitepixeltechnologies.in/cards/1893643514332316963) | PRD 20; BRD 22.4, 22.5 | Done |
 | [I8 Device info helper](https://tasks.whitepixeltechnologies.in/cards/1893643514072270110) | see card | Partly done (no screen shows the values; not checked on any phone) |
@@ -39,6 +39,15 @@ India built the shared foundations for Sprint 1: the rules config and iPhone saf
 
 **I13 Checks:** open any pull request to `main`. **Tester should see:** the "PR CI" workflow run typecheck, lint and tests. A direct push to `main` should open a "Direct push to main" issue labelled high.
 
+**Local automated checks (2 Dec 2026):** 
+- `npm run typecheck` — Passed.
+- `npm run lint` — Passed.
+- `npm run check:text` — Passed (44 files scanned, 0 problems).
+- `npm run test:text` — Passed (14 tests).
+- `npm test` — Passed (17 test suites, 263 tests).
+
+These checks were run locally on Node.js v24.18.0. They do not confirm GitHub Actions CI, an Android build, or physical-device alarm testing.
+
 **I11, I12 Pages:** files are in `site/src/` (`index.html`, `privacy/`, `terms/`). Open them in a browser. **Tester should see:** a plain page that works without JavaScript.
 
 **Build:** dev. **Test settings:** none.
@@ -60,7 +69,7 @@ No iPhone was used by India in Sprint 1.
 |---|---|---|
 | The Android Debug Build on `main` is red. `package.json` no longer lists `expo-build-properties` and `expo-dev-client`, but `app.json` still uses `expo-build-properties`. It started with Golf's PR #51, and later pull requests, including India's, were merged on top of the red build. No test app can be built from `main` until it is fixed | not filed yet | High |
 | Pull requests were merged without a review from another team, including India's PRs #52 to #56. Issues #43 and #44 ("Direct push to main") are still open | not filed yet | High |
-| I5 brand guide: all 9 brands are "from public source"; none checked on a team phone. Hotel's FC-5 depends on it. `en.ts` has a second, different brand list from Golf's onboarding | not filed yet | Medium |
+| I5 brand guide: Realme C61 and Oppo A5x 5G partially device-verified; the other 7 brands remain public-source only and are not device-tested. Hotel's FC-5 depends on it. `en.ts` has a second, different brand list from Golf's onboarding | not filed yet | Medium |
 | I8 device info: no screen shows the values, not checked on any phone, and no screen uses it | not filed yet | Medium |
 | I9 FAQ: Q3 does not answer "Is it on iPhone?", Q2 does not explain the 12-hour rule, and there is a typo ("allowed,for") | not filed yet | Low |
 | I1: the Expo project ID (personal account) is still in `app.json`; the README has no Android run steps and does not state the review rule | not filed yet | Low |
@@ -70,7 +79,7 @@ No iPhone was used by India in Sprint 1.
 - **Main build (shared with Golf):** put `expo-build-properties` and `expo-dev-client` back with `npx expo install`, and get Android Debug Build green on `main`. Merge nothing else until it is green.
 - **I9:** answer "Is it on iPhone?" in Q3, explain the 12-hour rule in Q2, fix the typo, and get the Product Owner's approval.
 - **I1:** remove the Expo project ID from `app.json`; add the Android run steps and the review rule to the README.
-- **I5:** check the brands on real phones (Realme and Oppo first) and keep one brand list in `en.ts`.
+- **I5:** complete device testing for Realme C61 and Oppo A5x 5G (including auto-launch, battery optimisation and end-to-end alarm checks); test the remaining 7 brands on real phones; and keep one consistent brand list in `en.ts`.
 - **I8:** add a screen for the values and check on 2 Android brands, then an iPhone (iPhone part moves to Sprint 2).
 - **I10:** play the six sounds on the company iPhone in Sprint 2; convert to CAF if they do not play.
 - **Reviews:** from now on every pull request gets one approval from another team before merge.
