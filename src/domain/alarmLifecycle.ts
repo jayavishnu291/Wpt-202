@@ -18,6 +18,7 @@ export interface NativeAlarmEvent {
 
 export interface NativeStoredAlarm {
   id: number;
+  scheduleFailed?: boolean;
   at: number;
   repeatDays: number[];
   snoozesUsed?: number;
@@ -133,6 +134,20 @@ export function reconcileAlarmEvents<T extends LifecycleAlarm>(
       continue;
     }
 
+    if (event.type === 'schedule_failed') {
+      // Native could not schedule the next occurrence. Keep the row enabled but
+      // clear the stale trigger so a later sync retries it.
+      const updated = {
+        ...current,
+        next_trigger_at: null,
+      };
+      if (updated.next_trigger_at !== current.next_trigger_at) {
+        next[position] = updated;
+        changedIds.add(current.id);
+      }
+      continue;
+    }
+
     if (event.type === 'dismissed') {
       const payloadRepeat = event.payload?.repeat;
       const repeats = typeof payloadRepeat === 'boolean'
@@ -208,7 +223,9 @@ export function reconcileNativeSchedules<T extends LifecycleAlarm>(
     const schedule = byNativeId.get(alarmIdToNativeId(alarm.id));
     if (!schedule) return alarm;
 
-    const nextTriggerAt = epochMsToTriggerIso(schedule.at);
+    const nextTriggerAt = schedule.scheduleFailed === true
+      ? null
+      : epochMsToTriggerIso(schedule.at);
     if (nextTriggerAt === null) return alarm;
 
     const snoozesUsed = typeof schedule.snoozesUsed === 'number' &&

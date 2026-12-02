@@ -54,10 +54,18 @@ class BootReceiver : BroadcastReceiver() {
           )
         }
         if (nextAt == null) {
-          AlarmStore.remove(context, alarm.id)
+          AlarmActions.markScheduleFailure(context, alarm.id, "boot", null)
           continue
         }
-        AlarmScheduler.schedule(context, alarm.id, nextAt)
+        try {
+          val result = AlarmScheduler.schedule(context, alarm.id, nextAt)
+          AlarmEngineConfig.log(context, "rescheduled", "id=${alarm.id} result=$result next=$nextAt")
+        } catch (e: Exception) {
+          // Keep the full record intact for a later retry; do not remove it.
+          AlarmActions.markScheduleFailure(context, alarm.id, "boot", e)
+          Log.e("WPT202AlarmEngine", "Reschedule failed for ${alarm.id}", e)
+          continue
+        }
         val keepSnoozeCycle = pendingSnooze ||
           (alarm.originalAt != null && isOneTime)
         AlarmStore.save(

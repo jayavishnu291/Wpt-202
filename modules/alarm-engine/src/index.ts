@@ -18,7 +18,13 @@ export type AlarmEngineStatus = {
     fullScreenAllowed: boolean;
     ringingId?: number;
     ringingSince?: number;
-    scheduled: { id: number; at: number; repeatDays: number[]; consumed: boolean }[];
+    scheduled: {
+        id: number;
+        at: number;
+        repeatDays: number[];
+        consumed: boolean;
+        scheduleFailed?: boolean;
+    }[];
 };
 
 export type AlarmLogEntry = {
@@ -218,6 +224,7 @@ export type StoredAlarm = {
     snoozesUsed?: number;
     originalAt?: number | null;
     consumed?: boolean;
+    scheduleFailed?: boolean;
     missionType?: string | null;
     missionLevel?: number | null;
     missionCount?: number | null;

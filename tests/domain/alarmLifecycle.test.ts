@@ -241,6 +241,22 @@ describe('alarm lifecycle reconciliation', () => {
     expect(result.changedIds).toEqual([]);
   });
 
+  it('clears a stale trigger when native reports a scheduling failure', () => {
+    const nativeId = alarmIdToNativeId('alarm-1');
+    const result = reconcileAlarmEvents(
+      [alarm({ repeat_days: [1, 4], next_trigger_at: '2026-05-20T07:00:00.000Z' })],
+      [event('schedule_failed', nativeId, Date.now(), {
+        phase: 'fire',
+        detail: 'IllegalStateException',
+      })],
+    );
+
+    expect(result.changed).toBe(true);
+    expect(result.alarms[0]?.enabled).toBe(true);
+    expect(result.alarms[0]?.next_trigger_at).toBeNull();
+    expect(result.alarms[0]?.repeat_days).toEqual([1, 4]);
+  });
+
   it('finds stale native schedules but ignores the development test alarm', () => {
     const knownId = alarmIdToNativeId('alarm-1');
     const schedules: NativeStoredAlarm[] = [

@@ -19,39 +19,50 @@ class AlarmReceiver : BroadcastReceiver() {
         val baseAt = stored?.originalAt ?: stored?.at ?: System.currentTimeMillis()
         val nextAt = AlarmActions.nextTriggerMillis(baseAt, repeatDays, System.currentTimeMillis())
         if (nextAt != null) {
-          AlarmScheduler.schedule(context, id, nextAt)
-          if (stored != null) {
-            AlarmStore.save(
-              context = context,
-              id = id,
-              whenMs = nextAt,
-              repeatDays = repeatDays,
-              label = stored.label,
-              sound = stored.sound,
-              vibration = stored.vibration,
-              snoozeOn = stored.snoozeOn,
-              snoozeDurationMinutes = stored.snoozeDurationMinutes,
-              snoozeCount = stored.snoozeCount,
-              // Keep the snooze counter for the occurrence that is ringing now.
-              // It is reset when the alarm is dismissed, not at fire time, so
-              // the per-occurrence snooze limit cannot be bypassed.
-              snoozesUsed = stored.snoozesUsed,
-              originalAt = stored.originalAt,
-              missionType = stored.missionType,
-              missionLevel = stored.missionLevel,
-              missionCount = stored.missionCount,
-              missionText = stored.missionText,
-            )
-          } else {
-            AlarmStore.save(context, id, nextAt, repeatDays)
+          var scheduled = false
+          try {
+            val result = AlarmScheduler.schedule(context, id, nextAt)
+            scheduled = true
+            AlarmEngineConfig.log(context, "rescheduled", "id=$id result=$result next=$nextAt")
+          } catch (e: Exception) {
+            Log.e("WPT202AlarmEngine", "Repeat reschedule failed for $id", e)
+            if (stored != null) AlarmActions.markScheduleFailure(context, id, "fire", e)
           }
-          AlarmEngineConfig.log(context, "rescheduled", "id=$id next=$nextAt")
+
+          // Only record the next occurrence when the native schedule succeeded.
+          if (scheduled) {
+            if (stored != null) {
+              AlarmStore.save(
+                context = context,
+                id = id,
+                whenMs = nextAt,
+                repeatDays = repeatDays,
+                label = stored.label,
+                sound = stored.sound,
+                vibration = stored.vibration,
+                snoozeOn = stored.snoozeOn,
+                snoozeDurationMinutes = stored.snoozeDurationMinutes,
+                snoozeCount = stored.snoozeCount,
+                // Keep the snooze counter for the occurrence that is ringing now.
+                // It is reset when the alarm is dismissed, not at fire time, so
+                // the per-occurrence snooze limit cannot be bypassed.
+                snoozesUsed = stored.snoozesUsed,
+                originalAt = stored.originalAt,
+                missionType = stored.missionType,
+                missionLevel = stored.missionLevel,
+                missionCount = stored.missionCount,
+                missionText = stored.missionText,
+              )
+            } else {
+              AlarmStore.save(context, id, nextAt, repeatDays)
+            }
+          }
         } else {
-          AlarmStore.remove(context, id)
+          if (stored != null) AlarmActions.markScheduleFailure(context, id, "fire", null)
         }
       } catch (e: Exception) {
         Log.e("WPT202AlarmEngine", "Repeat reschedule failed for $id", e)
-        AlarmStore.remove(context, id)
+        if (stored != null) AlarmActions.markScheduleFailure(context, id, "fire", e)
       }
     } else {
       // One-time or snoozed one-time: keep the record, but mark it consumed so

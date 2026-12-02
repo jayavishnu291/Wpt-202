@@ -79,8 +79,9 @@ class AlarmRingActivity : Activity() {
                 text = AlarmEngineConfig.text(this@AlarmRingActivity, "snooze", "Snooze")
                 textSize = 20f
                 setOnClickListener {
-                    AlarmActions.snooze(this@AlarmRingActivity, alarmId)
-                    finish()
+                    // Only close the ringing screen after snooze scheduling is
+                    // confirmed; on failure the alarm stays ringing.
+                    if (AlarmActions.snooze(this@AlarmRingActivity, alarmId)) finish()
                 }
             }
             layout.addView(snoozeButton)

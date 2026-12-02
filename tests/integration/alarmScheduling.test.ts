@@ -498,6 +498,28 @@ describe('alarm service ↔ native AlarmEngine integration', () => {
     expect(engine.cancelAlarm).toHaveBeenCalledWith(nativeId);
   });
 
+  it('retries a native schedule flagged as failed without duplicating the alarm', async () => {
+    const repeating = alarm({ repeat_days: [1, 3] });
+    const nativeId = alarmIdToNativeId(repeating.id);
+
+    alarmRepo.listAlarms.mockResolvedValue([repeating]);
+    engine.readSchedules.mockReturnValue([
+      {
+        id: nativeId,
+        at: Date.parse('2026-05-20T07:00:00.000Z'),
+        repeatDays: [1, 3],
+        consumed: false,
+        scheduleFailed: true,
+      },
+    ]);
+
+    await reconcileAlarmState();
+
+    expect(engine.scheduleAlarm).toHaveBeenCalledTimes(1);
+    expect(engine.scheduleAlarm.mock.calls[0][0]).toBe(nativeId);
+    expect(lastSavedAlarm().next_trigger_at).not.toBeNull();
+  });
+
   it('does not call the native engine off Android', async () => {
     (Platform as unknown as { OS: string }).OS = 'ios';
 

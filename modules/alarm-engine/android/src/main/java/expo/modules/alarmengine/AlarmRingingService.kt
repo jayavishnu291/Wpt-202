@@ -93,13 +93,15 @@ private val rampRunnable = object : Runnable {
         }
 
         if (intent?.action == "SNOOZE") {
+            AlarmEngineConfig.log(this, "snooze_requested", "id=$alarmId")
             val ok = AlarmActions.snooze(this, alarmId)
             if (!ok) {
-                // If snooze failed/limit reached, keep ringing? better stop to avoid stuck state.
-                stopRinging()
-            } else {
-                stopRinging()
+                // A failed snooze or reached limit must leave the alarm ringing.
+                AlarmEngineConfig.log(this, "snooze_not_stopped", "id=$alarmId")
+                return START_NOT_STICKY
             }
+            // AlarmActions.snooze stops ringing only after scheduling succeeds.
+            stopRinging()
             return START_NOT_STICKY
         }
 

@@ -71,7 +71,8 @@ class AlarmEngineModule : Module() {
                         "id" to alarm.id,
                         "at" to alarm.at.toDouble(),
                         "repeatDays" to alarm.repeatDays,
-                        "consumed" to alarm.consumed
+                        "consumed" to alarm.consumed,
+                        "scheduleFailed" to alarm.scheduleFailed
                     )
                 }
             )
@@ -237,6 +238,7 @@ class AlarmEngineModule : Module() {
                         .put("snoozesUsed", alarm.snoozesUsed)
                         .put("originalAt", alarm.originalAt)
                         .put("consumed", alarm.consumed)
+                        .put("scheduleFailed", alarm.scheduleFailed)
                         .put("missionType", alarm.missionType)
                         .put("missionLevel", alarm.missionLevel)
                         .put("missionCount", alarm.missionCount)

@@ -186,10 +186,9 @@ describe('AlarmEngine native/TypeScript contract', () => {
   it('exposes repeat days and consumed status in the native status contract', () => {
     expect(kotlinModule).toContain('"repeatDays" to alarm.repeatDays');
     expect(kotlinModule).toContain('"consumed" to alarm.consumed');
-    expect(bridge).toContain(
-      'scheduled: { id: number; at: number; repeatDays: number[]; consumed: boolean }[];',
-    );
+    expect(bridge).toContain('repeatDays: number[];');
     expect(bridge).toContain('consumed: boolean;');
+    expect(bridge).toContain('scheduleFailed?: boolean;');
   });
 
   it('records consumed one-time alarms without deleting the database row', () => {

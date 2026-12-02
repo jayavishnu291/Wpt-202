@@ -17,6 +17,7 @@ internal data class StoredAlarm(
   val snoozesUsed: Int = 0,
   val originalAt: Long? = null,
   val consumed: Boolean = false,
+  val scheduleFailed: Boolean = false,
   val missionType: String? = null,
   val missionLevel: Int? = null,
   val missionCount: Int? = null,
@@ -42,6 +43,7 @@ internal object AlarmStore {
     snoozesUsed: Int = 0,
     originalAt: Long? = null,
     consumed: Boolean = false,
+    scheduleFailed: Boolean = false,
     missionType: String? = null,
     missionLevel: Int? = null,
     missionCount: Int? = null,
@@ -60,6 +62,7 @@ internal object AlarmStore {
     obj.put("snoozesUsed", snoozesUsed)
     if (originalAt != null) obj.put("originalAt", originalAt) else obj.remove("originalAt")
     obj.put("consumed", consumed)
+    if (scheduleFailed) obj.put("scheduleFailed", true) else obj.remove("scheduleFailed")
     if (missionType != null) obj.put("missionType", missionType) else obj.remove("missionType")
     if (missionLevel != null) obj.put("missionLevel", missionLevel) else obj.remove("missionLevel")
     if (missionCount != null) obj.put("missionCount", missionCount) else obj.remove("missionCount")
@@ -139,6 +142,7 @@ internal object AlarmStore {
           snoozesUsed = raw.optInt("snoozesUsed", 0).coerceAtLeast(0),
           originalAt = originalAt,
           consumed = raw.optBoolean("consumed", false),
+          scheduleFailed = raw.optBoolean("scheduleFailed", false),
           missionType = if (raw.has("missionType")) raw.optString("missionType", null) else null,
           missionLevel = if (raw.has("missionLevel")) raw.optInt("missionLevel") else null,
           missionCount = if (raw.has("missionCount")) raw.optInt("missionCount") else null,
@@ -154,19 +158,49 @@ internal object AlarmStore {
     }
   }
 
+  /**
+   * Merges credential-protected Hotel H2 alarms into device-protected storage.
+   * The write must commit before legacy data is removed, and a failed write
+   * leaves the legacy data intact so a later read can retry.
+   */
+  private fun migrateLegacy(context: Context, devicePrefs: android.content.SharedPreferences) {
+    try {
+      val legacyPrefs = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+      val raw = legacyPrefs.getString(KEY, null) ?: return
+      val legacy = JSONObject(raw)
+      val currentJson = devicePrefs.getString(KEY, null)
+      val merged = if (currentJson.isNullOrBlank()) JSONObject() else JSONObject(currentJson)
+
+      var added = 0
+      for (id in legacy.keys()) {
+        if (!merged.has(id)) {
+          merged.put(id, legacy.opt(id))
+          added++
+        }
+      }
+
+      if (added == 0) {
+        // Already merged: no duplicate records are written, but clean up any
+        // legacy copy that remained after an earlier partial migration.
+        legacyPrefs.edit().remove(KEY).commit()
+        return
+      }
+
+      if (!devicePrefs.edit().putString(KEY, merged.toString()).commit()) return
+      // Only remove legacy data after a verified device-storage write.
+      legacyPrefs.edit().remove(KEY).commit()
+    } catch (_: Exception) {
+      // Retry on a later read after unlock; legacy data is left untouched.
+    }
+  }
+
   private fun read(context: Context): JSONObject = try {
     val deviceContext = storage(context)
-    // One-time migration from credential-protected preferences after unlock.
-    try {
-      val oldPrefs = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-      val oldData = oldPrefs.getString(KEY, null)
-      val devicePrefs = deviceContext.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-      if (oldData != null && !devicePrefs.contains(KEY)) {
-        devicePrefs.edit().putString(KEY, oldData).commit()
-        oldPrefs.edit().remove(KEY).commit()
-      }
-    } catch (_: Exception) {}
-    val raw = deviceContext.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY, null)
+    val devicePrefs = deviceContext.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+    // Credential-protected storage is unavailable before unlock; an exception
+    // here is ignored so device-protected alarms remain usable.
+    migrateLegacy(context, devicePrefs)
+    val raw = devicePrefs.getString(KEY, null)
     if (raw == null) JSONObject() else JSONObject(raw)
   } catch (_: Exception) { JSONObject() }
 }

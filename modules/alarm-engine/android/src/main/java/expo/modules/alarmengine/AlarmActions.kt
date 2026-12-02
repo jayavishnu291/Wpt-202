@@ -8,18 +8,18 @@ internal object AlarmActions {
   fun snooze(context: Context, id: Int): Boolean {
     val stored = AlarmStore.get(context, id) ?: return false
     if (!stored.snoozeOn) return false
-    if (stored.snoozesUsed >= stored.snoozeCount) return false
+    if (stored.snoozesUsed >= stored.snoozeCount) {
+      AlarmEngineConfig.log(context, "snooze_limit", "id=$id used=${stored.snoozesUsed} limit=${stored.snoozeCount}")
+      return false
+    }
 
     val now = System.currentTimeMillis()
     val snoozeMs = stored.snoozeDurationMinutes.coerceAtLeast(1) * 60_000L
     val nextAt = now + snoozeMs
     val originalAt = stored.originalAt ?: stored.at
 
-    // Stop current ringing first.
-    stopRinging(context)
-
+    // Schedule the snooze before stopping ringing so failure preserves state.
     try {
-      AlarmScheduler.cancel(context, id)
       val result = AlarmScheduler.schedule(context, id, nextAt)
       AlarmStore.save(
         context = context,
@@ -47,11 +47,14 @@ internal object AlarmActions {
         "snoozesUsed" to stored.snoozesUsed + 1,
         "originalAt" to originalAt
       ))
-      return true
     } catch (e: Exception) {
       AlarmEngineConfig.log(context, "snooze_failed", "id=$id ${e.javaClass.simpleName}")
       return false
     }
+
+    // Only stop the ringing alarm after confirmed successful snooze scheduling.
+    stopRinging(context)
+    return true
   }
 
   @Synchronized
@@ -70,7 +73,7 @@ internal object AlarmActions {
       val nextAt = nextTriggerMillis(baseAt, stored.repeatDays, System.currentTimeMillis())
       if (nextAt != null) {
         try {
-          AlarmScheduler.schedule(context, id, nextAt)
+          val result = AlarmScheduler.schedule(context, id, nextAt)
           AlarmStore.save(
             context = context,
             id = id,
@@ -90,11 +93,16 @@ internal object AlarmActions {
             missionCount = stored.missionCount,
             missionText = stored.missionText,
           )
-        } catch (_: Exception) {
-          AlarmStore.remove(context, id)
+          AlarmEngineConfig.log(context, "repeat_rescheduled", "id=$id result=$result next=$nextAt")
+        } catch (e: Exception) {
+          // Never remove the store record because scheduling failed. Keep the
+          // original configuration so BootReceiver/app restart can recover it.
+          markScheduleFailure(context, id, "dismiss", e)
+          return false
         }
       } else {
-        AlarmStore.remove(context, id)
+        markScheduleFailure(context, id, "dismiss", null)
+        return false
       }
     } else {
       AlarmScheduler.cancel(context, id)
@@ -107,6 +115,41 @@ internal object AlarmActions {
       "at" to System.currentTimeMillis()
     ))
     return true
+  }
+
+  /** Persists a recoverable scheduling failure without changing alarm config. */
+  fun markScheduleFailure(context: Context, id: Int, phase: String, error: Exception?) {
+    val stored = AlarmStore.get(context, id)
+    val detail = error?.javaClass?.simpleName ?: "no_next_occurrence"
+    AlarmEngineConfig.log(context, "schedule_failed", "id=$id phase=$phase $detail")
+    if (stored != null) {
+      AlarmStore.save(
+        context = context,
+        id = id,
+        whenMs = stored.at,
+        repeatDays = stored.repeatDays,
+        label = stored.label,
+        sound = stored.sound,
+        vibration = stored.vibration,
+        snoozeOn = stored.snoozeOn,
+        snoozeDurationMinutes = stored.snoozeDurationMinutes,
+        snoozeCount = stored.snoozeCount,
+        snoozesUsed = stored.snoozesUsed,
+        originalAt = stored.originalAt,
+        consumed = stored.consumed,
+        // Preserve the full config and flag the record as recoverable.
+        scheduleFailed = true,
+        missionType = stored.missionType,
+        missionLevel = stored.missionLevel,
+        missionCount = stored.missionCount,
+        missionText = stored.missionText,
+      )
+    }
+    AlarmEngineConfig.appendEvent(context, "schedule_failed", id, mapOf(
+      "phase" to phase,
+      "detail" to detail,
+      "at" to System.currentTimeMillis()
+    ))
   }
 
   fun stopRinging(context: Context) {

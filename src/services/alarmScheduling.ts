@@ -428,7 +428,9 @@ export async function reconcileAlarmState(): Promise<void> {
       continue;
     }
 
-    if (native) continue;
+    // A native record flagged as failed is retried with its preserved config
+    // so recovery works after both an app restart and a device reboot.
+    if (native && native.scheduleFailed !== true) continue;
 
     const result = await syncAlarmSchedule(alarm);
     if (result.nextTriggerAt !== alarm.next_trigger_at) {
