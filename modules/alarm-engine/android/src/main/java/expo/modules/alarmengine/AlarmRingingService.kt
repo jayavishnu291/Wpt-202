@@ -6,6 +6,7 @@ import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.*
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -49,7 +50,7 @@ private val rampRunnable = object : Runnable {
     }
 }
     private var usedServiceType = "none"
-    private val channelId = "wpt202_h2_ringing_v2"
+    private val channelId = "wpt202_h2_ringing_v3"
     private val notificationId = 4001
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -64,7 +65,8 @@ private val rampRunnable = object : Runnable {
         ).apply {
             description = AlarmEngineConfig.text(this@AlarmRingingService, "channelName", "Alarms")
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            enableVibration(true)
+            // Vibration is controlled per alarm by the service, not the channel.
+            enableVibration(false)
             setSound(null, null)
         }
 
@@ -78,13 +80,30 @@ private val rampRunnable = object : Runnable {
         startId: Int
     ): Int {
 
+        val alarmId =
+            intent?.getIntExtra("alarm_id", 1001) ?: 1001
+
         if (intent?.action == "STOP") {
+            val skipStateUpdate = intent.getBooleanExtra("skip_state_update", false)
+            if (!skipStateUpdate) {
+                AlarmActions.dismiss(this, alarmId)
+            }
             stopRinging()
             return START_NOT_STICKY
         }
 
-        val alarmId =
-            intent?.getIntExtra("alarm_id", 1001) ?: 1001
+        if (intent?.action == "SNOOZE") {
+            AlarmEngineConfig.log(this, "snooze_requested", "id=$alarmId")
+            val ok = AlarmActions.snooze(this, alarmId)
+            if (!ok) {
+                // A failed snooze or reached limit must leave the alarm ringing.
+                AlarmEngineConfig.log(this, "snooze_not_stopped", "id=$alarmId")
+                return START_NOT_STICKY
+            }
+            // AlarmActions.snooze stops ringing only after scheduling succeeds.
+            stopRinging()
+            return START_NOT_STICKY
+        }
 
         val ringIntent = Intent(
             this,
@@ -112,48 +131,77 @@ private val rampRunnable = object : Runnable {
             AlarmRingingService::class.java
         ).apply {
             action = "STOP"
+            putExtra("alarm_id", alarmId)
         }
 
         val stopPendingIntent =
             PendingIntent.getService(
                 this,
-                alarmId,
+                alarmId * 10 + 1,
                 stopIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or
                 PendingIntent.FLAG_IMMUTABLE
             )
 
-        val notification =
-            NotificationCompat.Builder(this, channelId)
-                .setSmallIcon(
-                    android.R.drawable.ic_lock_idle_alarm
-                )
-               .setContentTitle(AlarmEngineConfig.text(this, "title", "Alarm"))
-.setContentText(AlarmEngineConfig.text(this, "body", ""))
-                .setCategory(
-                    NotificationCompat.CATEGORY_ALARM
-                )
-                .setPriority(
-                    NotificationCompat.PRIORITY_MAX
-                )
-                .setVisibility(
-                    NotificationCompat.VISIBILITY_PUBLIC
-                )
-                .setOngoing(true)
-                .setAutoCancel(false)
-                .setContentIntent(
-                    fullScreenPendingIntent
-                )
-                .setFullScreenIntent(
-                    fullScreenPendingIntent,
-                    true
-                )
-                .addAction(
-                    android.R.drawable.ic_media_pause,
-                    AlarmEngineConfig.text(this, "stop", "Stop"),
-                    stopPendingIntent
-                )
-                .build()
+        val snoozeIntent = Intent(
+            this,
+            AlarmRingingService::class.java
+        ).apply {
+            action = "SNOOZE"
+            putExtra("alarm_id", alarmId)
+        }
+
+        val snoozePendingIntent =
+            PendingIntent.getService(
+                this,
+                alarmId * 10 + 2,
+                snoozeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                PendingIntent.FLAG_IMMUTABLE
+            )
+
+        val storedForTitle = AlarmStore.get(this, alarmId)
+        val titleText = storedForTitle?.label?.takeIf { it.isNotBlank() }
+            ?: AlarmEngineConfig.text(this, "title", "Alarm")
+        val builder = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(
+                android.R.drawable.ic_lock_idle_alarm
+            )
+            .setContentTitle(titleText)
+            .setContentText(AlarmEngineConfig.text(this, "body", ""))
+            .setCategory(
+                NotificationCompat.CATEGORY_ALARM
+            )
+            .setPriority(
+                NotificationCompat.PRIORITY_MAX
+            )
+            .setVisibility(
+                NotificationCompat.VISIBILITY_PUBLIC
+            )
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setContentIntent(
+                fullScreenPendingIntent
+            )
+            .setFullScreenIntent(
+                fullScreenPendingIntent,
+                true
+            )
+            .addAction(
+                android.R.drawable.ic_media_pause,
+                AlarmEngineConfig.text(this, "stop", "Stop"),
+                stopPendingIntent
+            )
+        val stored = storedForTitle
+        val canSnooze = stored?.snoozeOn == true && stored.snoozesUsed < stored.snoozeCount
+        if (canSnooze) {
+            builder.addAction(
+                android.R.drawable.ic_popup_reminder,
+                AlarmEngineConfig.text(this, "snooze", "Snooze"),
+                snoozePendingIntent
+            )
+        }
+        val notification = builder.build()
 
         try {
 
@@ -204,7 +252,7 @@ if (Build.VERSION.SDK_INT >= 34) {
                 )
             }
 
-            startSoundAndVibration()
+            startSoundAndVibration(stored)
             AlarmEngineConfig.log(this, "ringing", "service=$usedServiceType")
 
             Log.i(
@@ -231,7 +279,7 @@ if (Build.VERSION.SDK_INT >= 34) {
         return START_NOT_STICKY
     }
 
-    private fun startSoundAndVibration() {
+    private fun startSoundAndVibration(stored: StoredAlarm?) {
 
         if (player == null) {
             val alarmUri =
@@ -240,6 +288,16 @@ if (Build.VERSION.SDK_INT >= 34) {
                 ) ?: RingtoneManager.getDefaultUri(
                     RingtoneManager.TYPE_NOTIFICATION
                 )
+
+            val soundResourceId = stored?.sound
+                ?.replace('-', '_')
+                ?.let { name ->
+                    resources.getIdentifier(
+                        name,
+                        "raw",
+                        packageName
+                    )
+                } ?: 0
 
             player = MediaPlayer().apply {
                 setAudioAttributes(
@@ -253,19 +311,34 @@ if (Build.VERSION.SDK_INT >= 34) {
                         .build()
                 )
 
-                setDataSource(
-                    this@AlarmRingingService,
-                    alarmUri
-                )
+                if (soundResourceId != 0) {
+                    setDataSource(
+                        this@AlarmRingingService,
+                        Uri.parse(
+                            "android.resource://$packageName/$soundResourceId"
+                        )
+                    )
+                } else {
+                    setDataSource(
+                        this@AlarmRingingService,
+                        alarmUri
+                    )
+                }
 
                 isLooping = true
                 prepare()
-                setVolume(0.2f, 0.2f)
+                setVolume(rampStartFraction, rampStartFraction)
                 start()
             }
             rampStep = 0
             rampHandler.removeCallbacks(rampRunnable)
             rampHandler.post(rampRunnable)
+        }
+
+        if (stored?.vibration == false) {
+            vibrator?.cancel()
+            vibrator = null
+            return
         }
 
         if (vibrator == null) {
@@ -281,19 +354,27 @@ if (Build.VERSION.SDK_INT >= 34) {
                     ) as Vibrator
                 }
 
-            vibrator?.vibrate(
-                VibrationEffect.createWaveform(
-                    longArrayOf(
-                        0, 500, 500
-                    ),
-                    0
-                )
+            val pattern = longArrayOf(
+                0, 500, 500
             )
+
+            if (Build.VERSION.SDK_INT >= 26) {
+                vibrator?.vibrate(
+                    VibrationEffect.createWaveform(
+                        pattern,
+                        0
+                    )
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator?.vibrate(pattern, 0)
+            }
         }
     }
 
     private fun stopRinging() {
         AlarmEngineConfig.log(this, "stopped")
+        AlarmEngineConfig.setRinging(this, null)
         rampHandler.removeCallbacks(rampRunnable)
 
         Log.i(
@@ -319,6 +400,7 @@ if (Build.VERSION.SDK_INT >= 34) {
     }
 
     override fun onDestroy() {
+        AlarmEngineConfig.setRinging(this, null)
         rampHandler.removeCallbacks(rampRunnable)
 
         player?.run {
