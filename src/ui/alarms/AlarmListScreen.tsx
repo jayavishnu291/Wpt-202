@@ -1,8 +1,9 @@
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  AppState,
   Platform,
   ScrollView,
   StyleSheet,
@@ -21,8 +22,13 @@ import {
 } from '../../services/data';
 import {
   deleteAndCancelAlarm,
+  getAlarmPermissionStatus,
+  openAlarmPermissionSettings,
+  requestNotificationPermission,
   saveAndSyncAlarm,
+  supportsNativeScheduling,
   syncAllAlarms,
+  type AlarmPermissionStatus,
 } from '../../services/alarmScheduling';
 import { useTheme } from '../theme';
 
@@ -54,8 +60,32 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
   const [busyAlarmId, setBusyAlarmId] = useState<string | null>(null);
   const [showPermissionBanner, setShowPermissionBanner] = useState(false);
   const [showVolumeBanner, setShowVolumeBanner] = useState(false);
+  const [permissionStatus, setPermissionStatus] =
+    useState<AlarmPermissionStatus | null>(null);
 
   const mounted = useRef(false);
+  const notificationPrompted = useRef(false);
+
+  // Android 13+ needs an explicit notification prompt; the alarm's ringing
+  // notification and full-screen alarm do not appear without it. Ask once per
+  // screen visit, and only when an enabled alarm actually needs notifications.
+  const promptForNotifications = useCallback(
+    async (hasEnabledAlarm: boolean) => {
+      if (notificationPrompted.current || !hasEnabledAlarm) return;
+      if (!supportsNativeScheduling()) return;
+
+      const status = getAlarmPermissionStatus();
+      if (!status || status.notifications) return;
+
+      notificationPrompted.current = true;
+      await requestNotificationPermission();
+
+      if (mounted.current) {
+        setPermissionStatus(getAlarmPermissionStatus());
+      }
+    },
+    [],
+  );
 
   // Load alarms when the screen opens
   useEffect(() => {
@@ -69,6 +99,8 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
 
         if (active) {
           setAlarms(result);
+          setPermissionStatus(getAlarmPermissionStatus());
+          void promptForNotifications(result.some((alarm) => alarm.enabled));
         }
       } catch (error) {
         console.error('Unable to load alarms:', error);
@@ -92,7 +124,48 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
       active = false;
       mounted.current = false;
     };
-  }, []);
+  }, [promptForNotifications]);
+
+  // Recheck permissions and native schedules when the app returns to foreground.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+
+      void (async () => {
+        try {
+          await syncAllAlarms();
+          const result = await listAlarms();
+
+          if (mounted.current) {
+            setAlarms(result);
+            setPermissionStatus(getAlarmPermissionStatus());
+            void promptForNotifications(result.some((alarm) => alarm.enabled));
+          }
+        } catch (error) {
+          console.error('Unable to refresh alarms:', error);
+        }
+      })();
+    });
+
+    return () => subscription.remove();
+  }, [promptForNotifications]);
+
+  const permissionProblem = permissionStatus === null
+    ? null
+    : !permissionStatus.exactAlarms
+      ? { kind: 'exact' as const, text: t('alarmList.bannerOff') }
+      : !permissionStatus.notifications
+        ? { kind: 'notifications' as const, text: t('alarmList.notificationsOff') }
+        : !permissionStatus.fullScreen
+          ? { kind: 'fullScreen' as const, text: t('alarmList.fullScreenOff') }
+          : null;
+
+  const showPermissionWarning = showPermissionBanner ||
+    permissionProblem !== null;
+
+  const fixPermission = (kind: 'exact' | 'notifications' | 'fullScreen') => {
+    void openAlarmPermissionSettings(kind);
+  };
 
   // Enable or disable an alarm
   const toggleAlarm = async (alarm: Alarm, enabled: boolean) => {
@@ -106,6 +179,16 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
         enabled,
       };
 
+      // Ask for notifications before scheduling so the permission result is
+      // reflected in the schedule result and the banner.
+      if (enabled && supportsNativeScheduling()) {
+        await requestNotificationPermission();
+
+        if (mounted.current) {
+          setPermissionStatus(getAlarmPermissionStatus());
+        }
+      }
+
       const result = await saveAndSyncAlarm(updatedAlarm);
       const nextAlarm = { ...updatedAlarm, next_trigger_at: result.nextTriggerAt ?? null };
 
@@ -117,8 +200,25 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
         );
       }
 
-      if (enabled && !result.scheduled && result.reason === 'permission') {
-        Alert.alert(t('alarmList.permissionFixTitle'), t('alarmList.permissionFixMessage'));
+      if (enabled && result.reason === 'permission') {
+        Alert.alert(
+          t('alarmList.permissionFixTitle'),
+          t('alarmList.permissionFixMessage'),
+          [
+            { text: t('common.cancel'), style: 'cancel' },
+            {
+              text: t('common.fix'),
+              onPress: () => fixPermission('exact'),
+            },
+          ],
+        );
+      } else if (enabled && !result.scheduled && supportsNativeScheduling()) {
+        Alert.alert(
+          t('common.error'),
+          result.reason === 'unsupported'
+            ? t('alarmList.nativeUnavailable')
+            : t('alarmList.updateFailed'),
+        );
       }
     } catch (error) {
       console.error('Unable to update alarm:', error);
@@ -141,7 +241,17 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
     setBusyAlarmId(alarm.id);
 
     try {
-      await deleteAndCancelAlarm(alarm.id);
+      const deleted = await deleteAndCancelAlarm(alarm.id);
+
+      if (!deleted) {
+        if (mounted.current) {
+          Alert.alert(
+            t('common.error'),
+            t('alarmList.deleteBlocked'),
+          );
+        }
+        return;
+      }
 
       if (mounted.current) {
         setAlarms((current) =>
@@ -295,19 +405,14 @@ export default function AlarmListScreen({ onAdd, onEdit }: Props) {
           </View>
         )}
 
-        {showPermissionBanner && (
+        {showPermissionWarning && (
           <View style={styles.banner}>
             <Text style={styles.bannerText}>
-              {t('alarmList.bannerOff')}
+              {permissionProblem?.text ?? t('alarmList.bannerOff')}
             </Text>
 
             <TouchableOpacity
-              onPress={() =>
-                Alert.alert(
-                  t('alarmList.permissionFixTitle'),
-                  t('alarmList.permissionFixMessage'),
-                )
-              }
+              onPress={() => fixPermission(permissionProblem?.kind ?? 'exact')}
               accessibilityRole="button"
               accessibilityLabel={t('common.fix')}
               style={styles.fixButton}

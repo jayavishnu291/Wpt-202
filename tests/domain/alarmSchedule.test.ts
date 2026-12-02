@@ -25,4 +25,25 @@ describe('alarm scheduling domain', () => {
     const next = computeNextTriggerAt({ time: '08:30', repeat_days: [3, 5] }, now);
     expect(next).not.toBeNull();
   });
+
+  it('returns null for invalid alarm times instead of scheduling a bad alarm', () => {
+    expect(computeNextTriggerAt({ time: '25:00', repeat_days: [] })).toBeNull();
+    expect(computeNextTriggerAt({ time: '07:60', repeat_days: [] })).toBeNull();
+    expect(computeNextTriggerAt({ time: '', repeat_days: [] })).toBeNull();
+  });
+
+  it('always returns a future trigger for expired one-time and repeating alarms', () => {
+    const now = new Date('2026-05-20T12:00:00.000Z');
+
+    const oneTime = computeNextTriggerAt({ time: '07:00', repeat_days: [] }, now);
+    expect(oneTime).not.toBeNull();
+    expect(Date.parse(oneTime as string)).toBeGreaterThan(now.getTime());
+
+    const repeating = computeNextTriggerAt({
+      time: '07:00',
+      repeat_days: [3, 3, 5, 9, -1],
+    }, now);
+    expect(repeating).not.toBeNull();
+    expect(Date.parse(repeating as string)).toBeGreaterThan(now.getTime());
+  });
 });

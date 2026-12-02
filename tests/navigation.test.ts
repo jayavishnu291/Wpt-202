@@ -175,4 +175,22 @@ describe('Expo Router navigation structure', () => {
 
     expect(unresolvedTargets).toEqual([]);
   });
+
+  it('wires the persisted first-launch gate and onboarding completion', () => {
+    const layout = readFileSync(join(appDirectory, '_layout.tsx'), 'utf8');
+    const onboarding = readFileSync(
+      join(appDirectory, 'onboarding', 'index.tsx'),
+      'utf8',
+    );
+    const focusRunning = readFileSync(
+      join(appDirectory, 'focus', 'running.tsx'),
+      'utf8',
+    );
+
+    expect(layout).toContain('getSafeRouteTarget');
+    expect(layout).toContain('router.replace(target)');
+    expect(onboarding).toContain('onboarding_done: true');
+    expect(onboarding).toContain("router.replace('/(tabs)')");
+    expect(focusRunning).toContain('BackHandler.addEventListener');
+  });
 });

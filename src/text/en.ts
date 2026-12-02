@@ -24,6 +24,7 @@ export const en = {
     next: "Next", // PRD FR-ON-03
     save: "Save", // PRD FR-ON-04
     error: "Error",
+    retry: "Try again",
     databaseInitFailed: "Unable to initialize the database.",
     yes: "Yes",
     no: "No",
@@ -425,6 +426,9 @@ export const en = {
     off: "Off",
     bannerLate: "Alarms may be late", // PRD 9.1.1
     bannerOff: "Alarms are off. Tap Fix to allow them.", // PROPOSED
+    nativeUnavailable: "Alarms are not available on this device.",
+    notificationsOff: "Alarm notifications are off. Tap Fix to allow them.",
+    fullScreenOff: "Full-screen alarms are off. Tap Fix to allow them.",
     lowVolume: "Your alarm volume is very low.", // the button uses common.fix ("Fix")
     permissionFixTitle: "Alarm permissions",
     permissionFixMessage: "Open your device settings to allow alarms.",
@@ -437,6 +441,7 @@ export const en = {
     deleteTitle: "Delete alarm",
     deleteMessage: "Delete the {time} alarm?",
     deleteFailed: "Could not delete this alarm.",
+    deleteBlocked: "Could not stop this alarm, so it was not deleted. Try again.",
     loadFailed: "Could not load alarms.",
     updateFailed: "Could not update this alarm.",
     alarmLabel: "Alarm",

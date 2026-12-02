@@ -62,4 +62,31 @@ describe('Settings repository', () => {
 
     expect(result.window_start).toBe('18:00');
   });
+
+  it('preserves saved onboarding values while onboarding is incomplete and after completion', async () => {
+    await saveSettings(
+      {
+        bedtime: '21:30',
+        default_wake_time: '05:45',
+        reminder_on: false,
+        onboarding_done: false,
+      },
+      db,
+    );
+
+    const incomplete = await getSettings(db);
+    expect(incomplete.bedtime).toBe('21:30');
+    expect(incomplete.default_wake_time).toBe('05:45');
+    expect(incomplete.reminder_on).toBe(false);
+    expect(incomplete.onboarding_done).toBe(false);
+
+    await saveSettings({ onboarding_done: true }, db);
+
+    const completed = await getSettings(db);
+    expect(completed.bedtime).toBe('21:30');
+    expect(completed.default_wake_time).toBe('05:45');
+    expect(completed.reminder_on).toBe(false);
+    expect(completed.window_start).toBe('17:30');
+    expect(completed.onboarding_done).toBe(true);
+  });
 });

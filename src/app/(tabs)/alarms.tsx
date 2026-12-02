@@ -6,7 +6,7 @@ import AlarmListScreen from '../../ui/alarms/AlarmListScreen';
 import AlarmEditScreen from '../../ui/alarms/AlarmEditScreen';
 
 import { listAlarms, type Alarm } from '../../services/data';
-import { saveAndSyncAlarm } from '../../services/alarmScheduling';
+import { saveAndSyncAlarm, openAlarmPermissionSettings, requestNotificationPermission, supportsNativeScheduling } from '../../services/alarmScheduling';
 
 import { t } from '../../text/t';
 import { rules } from '../../../config/rules';
@@ -61,16 +61,49 @@ export default function AlarmsScreen() {
         }
       }
 
+      // Ask for notifications when creating/enabling an alarm so a denied
+      // permission is reported before we show the alarm as scheduled.
+      if (alarm.enabled && supportsNativeScheduling()) {
+        await requestNotificationPermission();
+      }
+
       const result = await saveAndSyncAlarm(alarm);
-      if (alarm.enabled && !result.scheduled) {
+      const missing = result.missingPermissions ?? [];
+      const permissionMessage = missing.includes('notifications')
+        ? t('alarmList.notificationsOff')
+        : t('alarmList.permissionFixMessage');
+      const permissionKind = missing.includes('notifications')
+        ? 'notifications'
+        : 'exact';
+
+      if (alarm.enabled && !result.scheduled && supportsNativeScheduling()) {
         Alert.alert(
           t('common.error'),
           result.reason === 'permission'
-            ? t('alarmList.permissionFixMessage')
+            ? permissionMessage
             : t('alarmEdit.saveFailed'),
+          result.reason === 'permission'
+            ? [
+                { text: t('common.cancel'), style: 'cancel' },
+                {
+                  text: t('common.fix'),
+                  onPress: () => void openAlarmPermissionSettings(permissionKind),
+                },
+              ]
+            : undefined,
         );
-      } else if (alarm.enabled && result.scheduled && result.reason === 'permission') {
-        Alert.alert(t('alarmList.permissionFixTitle'), t('alarmList.permissionFixMessage'));
+      } else if (alarm.enabled && result.reason === 'permission') {
+        Alert.alert(
+          t('alarmList.permissionFixTitle'),
+          permissionMessage,
+          [
+            { text: t('common.cancel'), style: 'cancel' },
+            {
+              text: t('common.fix'),
+              onPress: () => void openAlarmPermissionSettings(permissionKind),
+            },
+          ],
+        );
       }
 
       setEditing(false);

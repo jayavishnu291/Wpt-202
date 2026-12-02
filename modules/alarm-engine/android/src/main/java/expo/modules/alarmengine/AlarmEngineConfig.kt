@@ -105,4 +105,47 @@ internal object AlarmEngineConfig {
             .putString("log", "[]")
             .commit()
     }
+
+    // Runtime events consumed by JS to reconcile SQLite state.
+    fun appendEvent(context: Context, type: String, alarmId: Int, payload: Map<String, Any?> = emptyMap()) {
+        val arr = readEvents(context)
+        val obj = JSONObject()
+        obj.put("at", System.currentTimeMillis())
+        obj.put("type", type)
+        obj.put("alarmId", alarmId)
+        val p = JSONObject()
+        payload.forEach { (k, v) -> p.put(k, v) }
+        obj.put("payload", p)
+        arr.put(obj)
+        while (arr.length() > 50) arr.remove(0)
+        prefs(context).edit().putString("events", arr.toString()).commit()
+    }
+
+    fun readEvents(context: Context): JSONArray {
+        val raw = prefs(context).getString("events", "[]") ?: "[]"
+        return try { JSONArray(raw) } catch (_: Exception) { JSONArray() }
+    }
+
+    fun clearEvents(context: Context) {
+        prefs(context).edit().putString("events", "[]").commit()
+    }
+
+    // The alarm that is currently ringing, so JavaScript reconciliation does
+    // not disable a consumed one-time alarm before the user can snooze or
+    // dismiss it. 0 means nothing is ringing.
+    fun setRinging(context: Context, id: Int?) {
+        val edit = prefs(context).edit()
+        if (id == null || id <= 0) {
+            edit.remove("ringingId").remove("ringingSince")
+        } else {
+            edit.putInt("ringingId", id).putLong("ringingSince", System.currentTimeMillis())
+        }
+        edit.commit()
+    }
+
+    fun ringingId(context: Context): Int? =
+        prefs(context).getInt("ringingId", -1).takeIf { it > 0 }
+
+    fun ringingSince(context: Context): Long =
+        prefs(context).getLong("ringingSince", 0L)
 }

@@ -29,6 +29,9 @@ class AlarmRingActivity : Activity() {
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         )
 
+        val alarmId = intent?.getIntExtra("alarm_id", 1001) ?: 1001
+        val stored = AlarmStore.get(this, alarmId)
+
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -36,7 +39,8 @@ class AlarmRingActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = AlarmEngineConfig.text(this@AlarmRingActivity, "title", "Alarm")
+            text = stored?.label?.takeIf { it.isNotBlank() }
+                ?: AlarmEngineConfig.text(this@AlarmRingActivity, "title", "Alarm")
             textSize = 30f
             gravity = Gravity.CENTER
         }
@@ -50,24 +54,39 @@ class AlarmRingActivity : Activity() {
         val stopButton = Button(this).apply {
             text = AlarmEngineConfig.text(this@AlarmRingActivity, "stop", "Stop")
             textSize = 22f
-
             setOnClickListener {
-                val stopIntent = Intent(
-                    this@AlarmRingActivity,
-                    AlarmRingingService::class.java
-                ).apply {
-                    action = "STOP"
-                }
-
-                startService(stopIntent)
+                AlarmActions.dismiss(this@AlarmRingActivity, alarmId)
                 finish()
             }
         }
 
         layout.addView(title)
         layout.addView(message)
-        layout.addView(stopButton)
 
+        val missionText = stored?.missionText
+        if (!missionText.isNullOrBlank()) {
+            val mission = TextView(this).apply {
+                text = missionText
+                textSize = 18f
+                gravity = Gravity.CENTER
+            }
+            layout.addView(mission)
+        }
+
+        val canSnooze = stored?.snoozeOn == true && stored.snoozesUsed < stored.snoozeCount
+        if (canSnooze) {
+            val snoozeButton = Button(this).apply {
+                text = AlarmEngineConfig.text(this@AlarmRingActivity, "snooze", "Snooze")
+                textSize = 20f
+                setOnClickListener {
+                    AlarmActions.snooze(this@AlarmRingActivity, alarmId)
+                    finish()
+                }
+            }
+            layout.addView(snoozeButton)
+        }
+
+        layout.addView(stopButton)
         setContentView(layout)
     }
 }

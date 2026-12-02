@@ -16,10 +16,35 @@ class AlarmReceiver : BroadcastReceiver() {
     val repeatDays = stored?.repeatDays ?: emptyList()
     if (repeatDays.isNotEmpty()) {
       try {
-        val nextAt = nextTriggerMillis(stored?.at ?: System.currentTimeMillis(), repeatDays, System.currentTimeMillis())
+        val baseAt = stored?.originalAt ?: stored?.at ?: System.currentTimeMillis()
+        val nextAt = AlarmActions.nextTriggerMillis(baseAt, repeatDays, System.currentTimeMillis())
         if (nextAt != null) {
           AlarmScheduler.schedule(context, id, nextAt)
-          AlarmStore.save(context, id, nextAt, repeatDays)
+          if (stored != null) {
+            AlarmStore.save(
+              context = context,
+              id = id,
+              whenMs = nextAt,
+              repeatDays = repeatDays,
+              label = stored.label,
+              sound = stored.sound,
+              vibration = stored.vibration,
+              snoozeOn = stored.snoozeOn,
+              snoozeDurationMinutes = stored.snoozeDurationMinutes,
+              snoozeCount = stored.snoozeCount,
+              // Keep the snooze counter for the occurrence that is ringing now.
+              // It is reset when the alarm is dismissed, not at fire time, so
+              // the per-occurrence snooze limit cannot be bypassed.
+              snoozesUsed = stored.snoozesUsed,
+              originalAt = stored.originalAt,
+              missionType = stored.missionType,
+              missionLevel = stored.missionLevel,
+              missionCount = stored.missionCount,
+              missionText = stored.missionText,
+            )
+          } else {
+            AlarmStore.save(context, id, nextAt, repeatDays)
+          }
           AlarmEngineConfig.log(context, "rescheduled", "id=$id next=$nextAt")
         } else {
           AlarmStore.remove(context, id)
@@ -29,46 +54,45 @@ class AlarmReceiver : BroadcastReceiver() {
         AlarmStore.remove(context, id)
       }
     } else {
-      AlarmStore.remove(context, id)
+      // One-time or snoozed one-time: keep the record, but mark it consumed so
+      // JavaScript can disable the alarm row without deleting it. Snoozing
+      // later clears the flag because a new occurrence is pending.
+      if (stored != null) {
+        AlarmStore.save(
+          context = context,
+          id = id,
+          whenMs = stored.at,
+          repeatDays = emptyList(),
+          label = stored.label,
+          sound = stored.sound,
+          vibration = stored.vibration,
+          snoozeOn = stored.snoozeOn,
+          snoozeDurationMinutes = stored.snoozeDurationMinutes,
+          snoozeCount = stored.snoozeCount,
+          snoozesUsed = stored.snoozesUsed,
+          originalAt = stored.originalAt ?: stored.at,
+          consumed = true,
+          missionType = stored.missionType,
+          missionLevel = stored.missionLevel,
+          missionCount = stored.missionCount,
+          missionText = stored.missionText,
+        )
+      } else {
+        AlarmStore.remove(context, id)
+      }
     }
 
+    // Publish the ringing id before starting the service so reconciliation
+    // cannot consume the alarm in the gap between firing and service start.
+    AlarmEngineConfig.setRinging(context, id)
     val service = Intent(context, AlarmRingingService::class.java).putExtra("alarm_id", id)
     try {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(service)
       else context.startService(service)
     } catch (e: Exception) {
+      AlarmEngineConfig.setRinging(context, null)
       Log.e("WPT202AlarmEngine", "Cannot start ringing service", e)
       AlarmEngineConfig.log(context, "service_start_failed", e.javaClass.simpleName)
     }
-  }
-
-  private fun nextTriggerMillis(originalAt: Long, repeatDays: List<Int>, now: Long): Long? {
-    val cal = java.util.Calendar.getInstance().apply {
-      timeInMillis = originalAt
-      set(java.util.Calendar.SECOND, 0)
-      set(java.util.Calendar.MILLISECOND, 0)
-    }
-    val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
-    val minute = cal.get(java.util.Calendar.MINUTE)
-    val days = repeatDays.filter { it in 0..6 }.distinct()
-    if (days.isEmpty()) return null
-
-    val candidate = java.util.Calendar.getInstance().apply {
-      timeInMillis = now
-      set(java.util.Calendar.SECOND, 0)
-      set(java.util.Calendar.MILLISECOND, 0)
-      set(java.util.Calendar.HOUR_OF_DAY, hour)
-      set(java.util.Calendar.MINUTE, minute)
-    }
-    for (i in 0..7) {
-      val dow = candidate.get(java.util.Calendar.DAY_OF_WEEK) - 1
-      if (days.contains(dow) && candidate.timeInMillis > now) return candidate.timeInMillis
-      candidate.add(java.util.Calendar.DAY_OF_YEAR, 1)
-      candidate.set(java.util.Calendar.HOUR_OF_DAY, hour)
-      candidate.set(java.util.Calendar.MINUTE, minute)
-      candidate.set(java.util.Calendar.SECOND, 0)
-      candidate.set(java.util.Calendar.MILLISECOND, 0)
-    }
-    return null
   }
 }

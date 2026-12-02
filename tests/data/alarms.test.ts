@@ -1,6 +1,7 @@
 import { TestSQLiteAdapter } from '../../src/data/db/testAdapter';
 import { runMigrations } from '../../src/data/db';
 import {
+  deleteAlarm,
   listAlarms,
   saveAlarm,
   type Alarm,
@@ -181,6 +182,96 @@ describe('Alarm repository', () => {
     await saveAlarm({ ...alarm, time: '07:15', enabled: false, label: 'New' }, db);
     await expect(listAlarms(db)).resolves.toEqual([
       expect.objectContaining({ id: 'alarm-edit', time: '07:15', enabled: false, label: 'New' }),
+    ]);
+  });
+
+  it('persists repeat-day changes and re-enabling an alarm', async () => {
+    const alarm: Alarm = {
+      id: 'alarm-repeat',
+      time: '06:45',
+      repeat_days: [1, 2],
+      label: 'Repeat',
+      enabled: false,
+      mission_type: 'math',
+      level: 2,
+      count: 2,
+      sound: 'morning-bell',
+      vibration: true,
+      snooze_on: false,
+      snoozes_used: 1,
+      next_trigger_at: null,
+      skip_next: false,
+    };
+
+    await saveAlarm(alarm, db);
+    await saveAlarm({
+      ...alarm,
+      repeat_days: [0, 4, 6],
+      enabled: true,
+      snoozes_used: 0,
+    }, db);
+
+    const stored = await listAlarms(db);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toEqual(expect.objectContaining({
+      repeat_days: [0, 4, 6],
+      enabled: true,
+      snoozes_used: 0,
+    }));
+  });
+
+  it('deletes one alarm without deleting the others', async () => {
+    const base: Alarm = {
+      id: 'alarm-keep',
+      time: '07:00',
+      repeat_days: [1],
+      label: '',
+      enabled: true,
+      mission_type: 'math',
+      level: 2,
+      count: 2,
+      sound: 'morning-bell',
+      vibration: true,
+      snooze_on: false,
+      snoozes_used: 0,
+      next_trigger_at: null,
+      skip_next: false,
+    };
+
+    await saveAlarm(base, db);
+    await saveAlarm({ ...base, id: 'alarm-delete', time: '08:00' }, db);
+    await deleteAlarm('alarm-delete', db);
+
+    await expect(listAlarms(db)).resolves.toEqual([
+      expect.objectContaining({ id: 'alarm-keep' }),
+    ]);
+  });
+
+  it('keeps an expired next trigger without losing the alarm', async () => {
+    const alarm: Alarm = {
+      id: 'alarm-expired',
+      time: '06:00',
+      repeat_days: [],
+      label: 'Past',
+      enabled: true,
+      mission_type: null,
+      level: null,
+      count: null,
+      sound: 'morning-bell',
+      vibration: false,
+      snooze_on: false,
+      snoozes_used: 0,
+      next_trigger_at: '2020-01-01T06:00:00.000Z',
+      skip_next: false,
+    };
+
+    await saveAlarm(alarm, db);
+
+    await expect(listAlarms(db)).resolves.toEqual([
+      expect.objectContaining({
+        id: 'alarm-expired',
+        next_trigger_at: '2020-01-01T06:00:00.000Z',
+      }),
     ]);
   });
 });

@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -52,6 +53,7 @@ export default function OnboardingFlow() {
   const [wakeUpTime, setWakeUpTime] = useState({ hours: 7, minutes: 0 });
   const [reminderEnabled, setReminderEnabled] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   const reminderAvailable = isOn('SW-14');
   const brandNeedsGuide = needsBrandGuide(Device.brand ?? '');
@@ -80,7 +82,7 @@ export default function OnboardingFlow() {
     return () => {
       mounted = false;
     };
-  }, [reminderAvailable]);
+  }, [reminderAvailable, loadAttempt]);
 
   const handleTimesContinue = async (settings: {
     bedtime: { hours: number; minutes: number };
@@ -130,6 +132,17 @@ export default function OnboardingFlow() {
     return (
       <View style={styles.center}>
         <Text style={styles.errorText}>{errorMessage}</Text>
+        <TouchableOpacity
+          onPress={() => {
+            setErrorMessage('');
+            setStep('loading');
+            setLoadAttempt((current) => current + 1);
+          }}
+          accessibilityRole="button"
+          style={styles.retryButton}
+        >
+          <Text style={styles.retryText}>{t('common.retry')}</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -201,5 +214,16 @@ const styles = StyleSheet.create({
     color: '#1E2430',
     fontSize: 16,
     textAlign: 'center',
+  },
+  retryButton: {
+    marginTop: 16,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: '#3A7D44',
+  },
+  retryText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
   },
 });
