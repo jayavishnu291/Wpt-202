@@ -69,7 +69,7 @@ No iPhone was used by India in Sprint 1.
 |---|---|---|
 | The Android Debug Build on `main` is red. `package.json` no longer lists `expo-build-properties` and `expo-dev-client`, but `app.json` still uses `expo-build-properties`. It started with Golf's PR #51, and later pull requests, including India's, were merged on top of the red build. No test app can be built from `main` until it is fixed | not filed yet | High |
 | Pull requests were merged without a review from another team, including India's PRs #52 to #56. Issues #43 and #44 ("Direct push to main") are still open | not filed yet | High |
-| I5 brand guide: Realme C61 and Oppo A5x 5G partially device-verified; the other 7 brands remain public-source only and are not device-tested. Hotel's FC-5 depends on it. `en.ts` has a second, different brand list from Golf's onboarding | not filed yet | Medium |
+| I5 brand guide: Realme C61 and Oppo A5x 5G partially device-verified; the other 7 brands remain public-source only and are not device-tested. Hotel's FC-5 depends on it. The nine displayed guide groups and 12 recognised phone-brand names match Golf's implementation; they serve different purposes. | not filed yet | Medium |
 | I8 device info: no screen shows the values, not checked on any phone, and no screen uses it | not filed yet | Medium |
 | I9 FAQ: Q3 does not answer "Is it on iPhone?", Q2 does not explain the 12-hour rule, and there is a typo ("allowed,for") | not filed yet | Low |
 | I1: the Expo project ID (personal account) is still in `app.json`; the README has no Android run steps and does not state the review rule | not filed yet | Low |
@@ -79,7 +79,7 @@ No iPhone was used by India in Sprint 1.
 - **Main build (shared with Golf):** put `expo-build-properties` and `expo-dev-client` back with `npx expo install`, and get Android Debug Build green on `main`. Merge nothing else until it is green.
 - **I9:** answer "Is it on iPhone?" in Q3, explain the 12-hour rule in Q2, fix the typo, and get the Product Owner's approval.
 - **I1:** remove the Expo project ID from `app.json`; add the Android run steps and the review rule to the README.
-- **I5:** complete device testing for Realme C61 and Oppo A5x 5G (including auto-launch, battery optimisation and end-to-end alarm checks); test the remaining 7 brands on real phones; and keep one consistent brand list in `en.ts`.
+- **I5:** complete device testing for Realme C61 and Oppo A5x 5G (including auto-launch, battery optimisation and end-to-end alarm checks); test the remaining 7 brands on real phones. The brand-list comparison with Golf is complete: nine displayed guide groups and 12 recognised phone-brand names match, so no code change is needed.
 - **I8:** add a screen for the values and check on 2 Android brands, then an iPhone (iPhone part moves to Sprint 2).
 - **I10:** play the six sounds on the company iPhone in Sprint 2; convert to CAF if they do not play.
 - **Reviews:** from now on every pull request gets one approval from another team before merge.
